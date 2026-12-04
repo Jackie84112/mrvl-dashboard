@@ -31,6 +31,8 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
 .tg{ position:absolute; top:12px; right:14px; z-index:5; font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:4px; padding:3px 10px; cursor:pointer }
 .tg[aria-pressed="true"]{ background:#3bbd8f; border-color:#3bbd8f; color:#fff }
 .tg:focus-visible{ outline:2px solid var(--bar); outline-offset:1px }
+h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
+#chartSeg{ width:100%; height:440px }
 @media (max-width:480px){ #chart{ height:420px } h1{ font-size:19px } }
 </style>
 
@@ -40,6 +42,8 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
   <div class="card"><button type="button" class="tg" id="tg27" aria-pressed="true">2027 模型預估</button><div id="chart"></div></div>
   <p class="note">[註1]：2026 年全年營收約 122 億美元，年增約 49%；資料中心年增近 65%（由 40% 逐季上修），通訊及其他為低至中個位數成長（由 10% 下修）（26Q3 法說會）。</p>
   <p class="note">[註2]：2027 年營收超過 220 億美元，年增超過 80%；資料中心年增約 100%，客製化成長超過 2 倍（26Q3 法說會）。</p>
+  <h2>資料中心三大 Segment 營收（2025–2028）</h2>
+  <div class="card"><div id="chartSeg"></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highstock.js"></script>
@@ -88,6 +92,47 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
     else if(btn.type==="ytd") mn=Date.UTC(new Date(mx).getUTCFullYear(),0,1);
     else { var d=new Date(mx); d.setUTCMonth(d.getUTCMonth()-(btn.type==="year"?12:1)*btn.count); mn=d.getTime(); }
     c.xAxis[0].setExtremes(mn,mx,true,false); rs.setSelected(i); }
+  /* ---------- 資料中心三大 Segment（估值模版「Segment預估（2025-2030）」列 4／8／12） ---------- */
+  var SEG_Y=["2025","2026E","2027E","2028E"];
+  var SEG=[
+    { name:"Interconnect", c:"#42A9E5", cl:"#A9D4F2", lc:"#1F78B4", v:[3049.0,6048.0,13086.1,18532.7] },
+    { name:"Switching and storage", c:"#1F4E79", cl:"#8FA9C4", lc:"#1F4E79", v:[1551.3,2110.8,3141.5,4621.2] },
+    { name:"Custom", c:"#3BBD8F", cl:"#A8E2CC", lc:"#1E9E70", v:[1500.0,1930.0,3950.0,12100.0] }
+  ];
+  var segChart;
+  function buildSeg(){
+    var fg=tok("--fg"), muted=tok("--muted"), grid=tok("--grid"), card=tok("--card"), font=tok("--font");
+    var cols=SEG.slice().reverse().map(function(s,k){ return { name:s.name+"(L)", type:"column", color:s.c, yAxis:0, legendIndex:2-k,
+      data:s.v.map(function(v,i){ return { y:v, color:i===0?s.c:s.cl }; }) }; });
+    var lines=SEG.map(function(s,k){ return { name:s.name+"(年增率,R)", type:"line", color:s.lc, yAxis:1, legendIndex:3+k, dashStyle:"ShortDash",
+      marker:{enabled:true,radius:3,symbol:"circle"},
+      data:s.v.map(function(v,i){ return i===0?null:+((v/s.v[i-1]-1)*100).toFixed(1); }) }; });
+    var total=SEG_Y.map(function(_,i){ return SEG.reduce(function(a,s){return a+s.v[i];},0); });
+    var opts={
+      chart:{ backgroundColor:card, style:{fontFamily:font}, spacing:[10,16,8,8] },
+      title:{ text:"資料中心 Segment 營收", style:{color:fg,fontSize:"15px",fontWeight:"700"} },
+      subtitle:{ text:"估值模版｜E＝預估", style:{color:muted,fontSize:"11px"} },
+      credits:{ enabled:false },
+      legend:{ enabled:true, itemStyle:{color:fg,fontSize:"12px",fontWeight:"400"}, itemHiddenStyle:{color:"#9aa5b1"}, itemHoverStyle:{color:fg}, symbolRadius:6 },
+      xAxis:{ categories:SEG_Y, lineColor:grid, tickColor:grid, labels:{style:{color:muted,fontSize:"12px"}} },
+      yAxis:[
+        { title:{text:"Millions, USD",style:{color:muted,fontSize:"11px"}}, gridLineColor:grid, min:0, stackLabels:{ enabled:true,
+            formatter:function(){ return this.x===0?"":"E"; }, style:{color:fg,fontSize:"10px",fontWeight:"500",textOutline:"none"} },
+          labels:{ style:{color:muted,fontSize:"11px"}, formatter:function(){ var v=this.value; return Math.abs(v)>=1000?(v/1000)+"K":v; } } },
+        { title:{text:"Percent",style:{color:muted,fontSize:"11px"}}, opposite:true, gridLineWidth:0, labels:{ style:{color:muted,fontSize:"11px"} } }
+      ],
+      tooltip:{ shared:true, useHTML:true, backgroundColor:card, borderColor:grid, style:{color:fg,fontSize:"12px"},
+        formatter:function(){ var i=this.points[0].point.index, s="<b>"+SEG_Y[i]+"</b><br>資料中心合計: <b>"+fmtM(total[i])+" M</b>";
+          this.points.forEach(function(p){ var pct=p.series.options.yAxis===1;
+            s+='<br><span style="color:'+p.series.color+'">●</span> '+p.series.name+": <b>"+(pct?fmtP(p.y):fmtM(p.y)+" M")+"</b>"; });
+          return s+(i>0?"<br><span style=\"color:"+muted+"\">預估（估值模版）</span>":""); } },
+      plotOptions:{ column:{ stacking:"normal", borderWidth:0, pointPadding:0.12, groupPadding:0.18 },
+        line:{ lineWidth:2 }, series:{ states:{inactive:{opacity:1}} } },
+      series:cols.concat(lines)
+    };
+    if(segChart){ segChart.destroy(); }
+    segChart=Highcharts.chart("chartSeg",opts);
+  }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
   function build(){
@@ -148,6 +193,7 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
     if(chart){ chart.destroy(); }
     chart=Highcharts.stockChart("chart",opts);
     if(!on27) apply27(chart);
+    buildSeg();
   }
   build();
   var b=document.getElementById("tg27");
