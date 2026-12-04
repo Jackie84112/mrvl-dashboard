@@ -45,7 +45,7 @@ th{ color:var(--muted); font-weight:500 }
 <div class="wrap">
   <nav><a href="./">← 回營收與三率圖表</a></nav>
   <h1>Marvell-資產負債表檢查<span class="tk">Marvell Technology (MRVL)</span></h1>
-  <p class="meta">26Q3 10-Q（2026/10/31），對照 26Q1、26Q2 10-Q 與 FY26 10-K。綠＝健康、黃＝留意、紅＝重視。</p>
+  <p class="meta">26Q3 10-Q（2026/10/31），對照 26Q1、26Q2 10-Q 與 2025 年度 10-K。綠＝健康、黃＝留意、紅＝重視。</p>
 
   <div class="card verdict"><p>表內健康，沒有財務惡化或會計操作跡象；真正要盯的是<b>表外承諾</b>，尤其採購承諾 9 個月放大 <b>4.5 倍</b>。</p></div>
 
@@ -185,8 +185,8 @@ th{ color:var(--muted); font-weight:500 }
       { type:"line", name:"產能預付款", yAxis:1, color:C.amber, marker:{enabled:true}, data:[279,263,487,743], tooltip:{valueSuffix:"M"} }
     ] });
   // 1-b 付款時程
-  Highcharts.chart("cPS",{ chart:{type:"bar"}, title:{text:"12.1B 什麼時候要付"}, subtitle:{text:"依財年，十億美元"},
-    xAxis:{ categories:["FY27 剩餘（26Q4）","FY28（≈2027）","FY29（≈2028）","FY30（≈2029）","FY31 以後"] },
+  Highcharts.chart("cPS",{ chart:{type:"bar"}, title:{text:"12.1B 付款時間"}, subtitle:{text:"依日曆年，十億美元"},
+    xAxis:{ categories:["2026Q4","2027","2028","2029","2030 以後"] },
     yAxis:{ labels:{format:"{value}B"} }, legend:{enabled:false}, tooltip:{valueSuffix:"B"},
     series:[{ name:"採購承諾", data:[1.58,{y:5.64,color:C.red},2.28,2.42,0.18], color:C.blue, dataLabels:{...DL,format:"{y}B"} }] });
 

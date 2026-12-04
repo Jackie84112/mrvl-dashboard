@@ -292,8 +292,8 @@ h1.sec{ margin-top:26px }
       tooltip:{ shared:true },
       series:[ { type:"column", name:"採購承諾", color:K.blue, data:[2.67,2.76,8.52,{y:12.09,color:K.red}], dataLabels:Highcharts.merge(DL,{format:"{y}B"}), tooltip:{valueSuffix:"B"} },
         { type:"line", name:"產能預付款", yAxis:1, color:K.amber, marker:{enabled:true}, data:[279,263,487,743], tooltip:{valueSuffix:"M"} } ] });
-    mk("bsPS",{ chart:{type:"bar"}, title:{text:"12.1B 什麼時候要付"}, subtitle:{text:"依財年，十億美元"},
-      xAxis:{ categories:["FY27 剩餘（26Q4）","FY28（≈2027）","FY29（≈2028）","FY30（≈2029）","FY31 以後"] },
+    mk("bsPS",{ chart:{type:"bar"}, title:{text:"12.1B 付款時間"}, subtitle:{text:"依日曆年，十億美元"},
+      xAxis:{ categories:["2026Q4","2027","2028","2029","2030 以後"] },
       yAxis:{ labels:{format:"{value}B"} }, legend:{enabled:false}, tooltip:{valueSuffix:"B"},
       series:[{ name:"採購承諾", color:K.blue, data:[1.58,{y:5.64,color:K.red},2.28,2.42,0.18], dataLabels:Highcharts.merge(DL,{format:"{y}B"}) }] });
     mk("bsCC",{ title:{text:"營收占比：最大客戶"}, subtitle:{text:"%"},
