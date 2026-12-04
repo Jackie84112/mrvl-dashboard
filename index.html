@@ -139,10 +139,9 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
         { title:{text:"Percent",style:{color:muted,fontSize:"11px"}}, opposite:true, gridLineWidth:0, labels:{ style:{color:muted,fontSize:"11px"} } }
       ],
       tooltip:{ shared:true, useHTML:true, backgroundColor:card, borderColor:grid, style:{color:fg,fontSize:"12px"},
-        formatter:function(){ var i=this.points[0].point.index, s="<b>"+SEG_Y[i]+"</b><br>總營收: <b>"+fmtM(TOTREV[i])+" M</b><br>資料中心合計: <b>"+fmtM(total[i])+" M</b>（占總營收 "+(total[i]/TOTREV[i]*100).toFixed(1)+"%）";
-          this.points.forEach(function(p){ var pct=p.series.options.yAxis===1;
-            s+='<br><span style="color:'+p.series.color+'">●</span> '+p.series.name+": <b>"+(pct?fmtP(p.y):fmtM(p.y)+" M")+"</b>"+(pct?"":"（占總營收 "+(p.y/TOTREV[i]*100).toFixed(1)+"%）"); });
-          return s+(i>0?"<br><span style=\"color:"+muted+"\">預估（估值模版）</span>":""); } },
+        formatter:function(){ var i=this.points[0].point.index, s="<b>"+SEG_Y[i]+" 年增率</b>";
+          SEG.forEach(function(sg){ s+='<br><span style="color:'+sg.lc+'">●</span> '+sg.name+": <b>"+(i===0?"—":fmtP((sg.v[i]/sg.v[i-1]-1)*100))+"</b>"; });
+          return s; } },
       plotOptions:{ column:{ stacking:"normal", borderWidth:0, pointPadding:0.12, groupPadding:0.18 },
         line:{ lineWidth:2 }, series:{ states:{inactive:{opacity:1}} } },
       series:cols.concat(lines)
