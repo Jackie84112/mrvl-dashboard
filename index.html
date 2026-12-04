@@ -99,8 +99,11 @@ h1.sec{ margin-top:26px }
   </div>
   <div class="card bscard">
     <h3 class="bsh3"><span class="num a">4</span>現金轉換效率偏低</h3>
-    <div id="bsFC" class="bsch"></div>
+    <div id="bsFC" class="bsch" style="height:380px"></div>
     <p class="take">預付款、存貨與資本支出（年增 93%）壓低營業現金流和自由現金流；如果延遲出貨，營運資金將受到進一步擠佔。</p>
+    <p class="note">[註4]：25Q3 投資現金流 +2.39B 主要是出售車用乙太網路業務淨收入 2.48B；同季籌資現金流 −1.48B 主要是買回庫藏股 1.30B。</p>
+    <p class="note">[註5]：26Q1 投資現金流 −1.42B 主要是收購 Celestial AI 付現 1.27B；籌資現金流 +1.99B 主要是發行特別股 2.0B，以及新借 1.0B、償債 0.5B。</p>
+    <p class="note">[註6]：資本支出＝購置不動產與設備；自由現金流＝營業現金流－資本支出。</p>
   </div>
 </div>
 
@@ -315,14 +318,17 @@ h1.sec{ margin-top:26px }
       tooltip:{ shared:true, valueSuffix:"B" }, plotOptions:{ column:{ stacking:"normal" } },
       series:[ { name:"現有", color:K.red, data:[16.13,16.13] },
         { name:"併購 Lumentum：商譽 30.4＋無形 23.7", color:K.pink, data:[null,54.1], dataLabels:Highcharts.merge(DL,{formatter:function(){return "合計約 70B";}}) } ] });
-    mk("bsFC",{ title:{text:"營業現金流、自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝淨利潤-自由現金流轉換率"},
-      chart:{ alignTicks:false }, xAxis:{ categories:["25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3"] },
-      yAxis:[{ min:0, max:2000, tickInterval:400 },{ opposite:true, gridLineWidth:0, tickPositions:[-40,-20,0,20,40,60,80,100], labels:{ formatter:function(){ return this.value>=0?this.value+"%":""; } } }],
-      tooltip:{ shared:true },
-      series:[ { type:"column", name:"non-GAAP 淨利", color:K.grey, data:[540,586,655,685,718,866,1025], tooltip:{valueSuffix:"M"} },
-        { type:"column", name:"營業現金流", color:K.navy, data:[333,462,582,374,639,606,776], tooltip:{valueSuffix:"M"} },
-        { type:"column", name:"自由現金流", color:K.blue, data:[214,414,509,259,483,479,594], tooltip:{valueSuffix:"M"} },
-        { type:"line", name:"淨利潤-自由現金流轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, zIndex:5, data:[40,71,78,38,67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%", y:-8}), tooltip:{valueSuffix:"%"} } ] });
+    mk("bsFC",{ title:{text:"現金流量與自由現金流"}, subtitle:{text:"百萬美元"},
+      xAxis:{ categories:["25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3"] },
+      yAxis:{ min:-2000, max:2500, tickInterval:500, labels:{ formatter:function(){ return Highcharts.numberFormat(this.value,0,".",","); } }, plotLines:[{ value:0, color:muted, width:1, zIndex:3 }] },
+      tooltip:{ shared:true, valueSuffix:"M" },
+      plotOptions:{ column:{ groupPadding:0.12, pointPadding:0.04 } },
+      series:[ { type:"column", name:"non-GAAP 淨利", color:"#7F8C99", data:[540,586,655,685,718,866,1025] },
+        { type:"column", name:"營業現金流", color:K.blue, data:[333,462,582,374,639,606,776] },
+        { type:"column", name:"投資現金流", color:"#8E44AD", data:[-94,-77,2391,-122,-1421,-130,-279] },
+        { type:"column", name:"籌資現金流", color:"#F39C12", data:[-301,-46,-1483,-327,1987,-386,-508] },
+        { type:"column", name:"資本支出", color:"#A9D4F2", data:[119,48,74,114,156,127,182] },
+        { type:"column", name:"自由現金流", color:"#FF3B3B", data:[214,414,509,259,483,479,594] } ] });
   }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
