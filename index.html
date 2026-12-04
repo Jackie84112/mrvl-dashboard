@@ -27,18 +27,22 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
 .note{ color:var(--muted); font-size:12.5px; line-height:1.6; margin:0; padding-inline:4px }
 .note b{ color:var(--fg); font-weight:500 }
 .sw{ display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:3px }
+.card{ position:relative }
+.tg{ position:absolute; top:12px; right:14px; z-index:5; font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:4px; padding:3px 10px; cursor:pointer }
+.tg[aria-pressed="true"]{ background:#3bbd8f; border-color:#3bbd8f; color:#fff }
+.tg:focus-visible{ outline:2px solid var(--bar); outline-offset:1px }
 @media (max-width:480px){ #chart{ height:420px } h1{ font-size:19px } }
 </style>
 
 <div class="wrap">
   <h1>Marvell-營收趨勢（分 Segment）<span class="tk">Marvell Technology (MRVL)</span></h1>
   <p class="meta">季度營收分資料中心與通訊及其他（百萬美元），加上年增率與季增率。點圖例可開關各序列；上方 All / 5y / 10y 切換區間。</p>
-  <div class="card"><div id="chart"></div></div>
+  <div class="card"><button type="button" class="tg" id="tg27" aria-pressed="true">2027 模型預估</button><div id="chart"></div></div>
   <p class="note">[註1]：2026 年全年營收約 122 億美元，年增約 49%；資料中心年增近 65%（由 40% 逐季上修），通訊及其他為低至中個位數成長（由 10% 下修）（26Q3 法說會）。</p>
   <p class="note">[註2]：2027 年營收超過 220 億美元，年增超過 80%；資料中心年增約 100%，客製化成長超過 2 倍（26Q3 法說會）。</p>
   <p class="note">
     <b>資料：</b>SEC XBRL（10-Q／10-K），總營收 2009Q1–2026Q3 共 71 季（Q4 由全年減前三季推得）；資料中心取 8-K 終端市場營收，20Q3 起才有金額揭露，之前只畫總營收（灰）。通訊及其他＝總營收－資料中心（公司 25Q4 起把企業網路、電信、消費、車用工業合併為此項，資料中心口徑不變）。
-    <span class="sw" style="background:var(--bar-est)"></span><span class="sw" style="background:var(--com-est)"></span><b>預估值用淺色、柱頂標 E。26Q4(E)</b>＝公司 FY27Q4 營收指引中值 $3.9B（±5%），資料中心 3,395＝總額－通訊 504.8（公司指引通訊季持平）。<b>2027 模型預估</b>＝估值模版.xlsx 的 27Q1–27Q4（資料中心季增約 16%、通訊每季 540.6，全年 22,340），可用圖例開關；模型 26Q4 營收用 3,939（指引×1.01），圖上 26Q4 仍用指引中值 3,900，所以 27Q1 季增率比模型略高。年增率／季增率延伸段以虛線標示。
+    <span class="sw" style="background:var(--bar-est)"></span><span class="sw" style="background:var(--com-est)"></span><b>預估值用淺色、柱頂標 E。26Q4(E)</b>＝公司 FY27Q4 營收指引中值 $3.9B（±5%），資料中心 3,395＝總額－通訊 504.8（公司指引通訊季持平）。<b>2027 模型預估</b>＝估值模版.xlsx 的 27Q1–27Q4（資料中心季增約 16%、通訊每季 540.6，全年 22,340），可用圖框右上角按鈕開關；模型 26Q4 營收用 3,939（指引×1.01），圖上 26Q4 仍用指引中值 3,900，所以 27Q1 季增率比模型略高。年增率／季增率延伸段以虛線標示。
     季度以<b>日曆季</b>標示，括號內為財季（例：26Q3＝FY27Q3，8–10 月）。
   </p>
 </div>
@@ -80,8 +84,9 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
   var dcYoy=Object.keys(dcAll).sort().map(function(k){ var b=dcAll[shift(k,-12)]; return [ts(k), b==null?null:+((dcAll[k]/b-1)*100).toFixed(2)]; });
   var cutoff=ts(LAST_ACTUAL), Q=92*864e5;
 
-  function toggle27(c,on){ c.series.forEach(function(s){ if(s.options.grp==="m27") s.setVisible(on,false); });
-    c.xAxis[0].update({max:(on?ts(M27[3][0]):ts(EST[0]))+45*864e5},false); c.redraw(); }
+  var on27=true;
+  function apply27(c){ c.series.forEach(function(s){ if(s.options.grp==="m27"||s.options.id==="m27"||s.options.linkedTo==="m27") s.setVisible(on27,false); });
+    c.redraw(false); var rs=c.rangeSelector, i=(rs&&rs.selected!=null)?rs.selected:5; rs.clickButton(i,true); }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
   function build(){
@@ -99,9 +104,10 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
         labelStyle:{ color:muted, fontSize:"12px" } },
       legend:{ enabled:true, align:"center", verticalAlign:"bottom", itemStyle:{color:fg,fontSize:"12px",fontWeight:"400"},
         itemHiddenStyle:{color:"#9aa5b1"}, itemHoverStyle:{color:fg}, symbolRadius:6 },
-      xAxis:{ type:"datetime", lineColor:grid, tickColor:grid, labels:{style:{color:muted,fontSize:"11px"}}, ordinal:false,
-        minRange:180*864e5, max:ts(M27[3][0])+45*864e5,
-        units:[["month",[3,6]],["year",[1,2,5,10]]], dateTimeLabelFormats:{month:"%b %Y",year:"%Y"} },
+      xAxis:{ type:"datetime", lineColor:grid, tickColor:grid, ordinal:false,
+        labels:{ style:{color:muted,fontSize:"11px"}, formatter:function(){ var d=new Date(this.value); return String(d.getUTCFullYear()).slice(2)+"Q"+(Math.floor(d.getUTCMonth()/3)+1); } },
+        minRange:180*864e5,
+        units:[["month",[3]],["year",[1,2,5,10]]] },
       yAxis:[
         { title:{text:"Millions, USD",style:{color:muted,fontSize:"11px"}}, opposite:false, gridLineColor:grid, min:0, showLastLabel:true,
           labels:{ align:"right", x:-6, style:{color:muted,fontSize:"11px"}, formatter:function(){ var v=this.value; return Math.abs(v)>=1000? (v/1000)+"K" : v; } } },
@@ -127,9 +133,9 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
         { name:"26Q4 預估(L)", type:"column", color:comE, data:[{x:ts(EST[0]),y:+(EST[1]-EST_DC).toFixed(1)}], yAxis:0, stack:"r", legendIndex:2,
           dataLabels:{ enabled:true, format:"E", inside:false, verticalAlign:"bottom", style:{color:fg,fontSize:"10px",fontWeight:"500",textOutline:"none"} } },
         { name:"26Q4 預估資料中心", type:"column", color:est, data:[[ts(EST[0]),EST_DC]], yAxis:0, stack:"r", linkedTo:":previous", showInLegend:false },
-        { id:"m27", name:"2027 模型預估(L)", type:"column", color:comE, data:M27.map(function(m){return [ts(m[0]),m[2]];}), yAxis:0, stack:"r", legendIndex:3,
+        { id:"m27", name:"2027 模型預估(L)", type:"column", color:comE, data:M27.map(function(m){return [ts(m[0]),m[2]];}), yAxis:0, stack:"r", showInLegend:false,
           dataLabels:{ enabled:true, format:"E", inside:false, verticalAlign:"bottom", style:{color:fg,fontSize:"10px",fontWeight:"500",textOutline:"none"} },
-          events:{ show:function(){ toggle27(this.chart,true); }, hide:function(){ toggle27(this.chart,false); } } },
+  },
         { name:"2027 模型預估資料中心", type:"column", color:est, data:M27.map(function(m){return [ts(m[0]),m[1]];}), yAxis:0, stack:"r", linkedTo:"m27", showInLegend:false },
         { name:"總營收(年增率,R)", type:"line", color:yoyC, data:yoy, yAxis:1, legendIndex:5 },
         { name:"總營收(季增率,R)", type:"line", color:qoqC, data:qoq, yAxis:1, legendIndex:6 },
@@ -140,8 +146,11 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
     };
     if(chart){ chart.destroy(); }
     chart=Highcharts.stockChart("chart",opts);
+    if(!on27) apply27(chart);
   }
   build();
+  var b=document.getElementById("tg27");
+  b.addEventListener("click",function(){ on27=!on27; b.setAttribute("aria-pressed",on27?"true":"false"); apply27(chart); });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", build);
 })();
 </script>
