@@ -7,122 +7,258 @@
 <title>Marvell 資產負債表檢查</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{ --bg:#f5f7f9; --card:#fff; --fg:#2b3340; --muted:#6b7684; --line:#e3e7ec; --grid:#e6e6e6; --bar:#42A9E5; --red:#E5484D; --ok:#2E9E70;
+:root{ --bg:#f5f7f9; --card:#fff; --fg:#2b3340; --muted:#6b7684; --line:#e3e7ec; --grid:#e6e6e6;
+  --blue:#42A9E5; --navy:#1F4E79; --lblue:#A9D4F2; --green:#2E9E70; --amber:#E8A317; --red:#E5484D; --grey:#B8C2CC;
   --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; }
-@media (prefers-color-scheme: dark){ :root{ --bg:#141a21; --card:#1c242d; --fg:#e6ebf0; --muted:#9aa5b1; --line:#2c3640; --grid:#2c3640; color-scheme:dark } }
-body{ background:var(--bg); color:var(--fg); font-family:var(--font); padding:24px 16px; margin:0; line-height:1.65 }
-.wrap{ max-width:940px; margin:0 auto; display:flex; flex-direction:column; gap:14px }
-nav a{ color:var(--bar); text-decoration:none; font-size:13px } nav a:hover{ text-decoration:underline }
+@media (prefers-color-scheme: dark){ :root{ --bg:#141a21; --card:#1c242d; --fg:#e6ebf0; --muted:#9aa5b1; --line:#2c3640; --grid:#2c3640; --lblue:#7fb6dd; color-scheme:dark } }
+body{ background:var(--bg); color:var(--fg); font-family:var(--font); padding:24px 16px; margin:0; line-height:1.6 }
+.wrap{ max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:14px }
+nav a{ color:var(--blue); text-decoration:none; font-size:13px } nav a:hover{ text-decoration:underline }
 h1{ font-size:22px; margin:0 } h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
-h2{ font-size:18px; margin:18px 0 0 } h3{ font-size:15px; margin:4px 0 0 }
+h2{ font-size:18px; margin:20px 0 0; display:flex; align-items:center; gap:8px }
+h3{ font-size:15px; margin:0 0 2px; display:flex; align-items:center; gap:8px }
 .meta{ color:var(--muted); font-size:13px; margin:0 }
-.card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; min-width:0 }
-.lead{ font-size:15px; font-weight:500; margin:0 }
-table{ border-collapse:collapse; width:100%; font-size:13.5px } th,td{ border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top }
-th{ color:var(--muted); font-weight:500 } td.n{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
-ul{ margin:6px 0; padding-left:20px } li{ margin:3px 0 }
-.tag{ display:inline-block; font-size:12px; border-radius:4px; padding:0 7px; margin-right:6px; color:#fff; background:var(--red) }
-.tag.ok{ background:var(--ok) }
-.note{ color:var(--muted); font-size:12.5px; margin:0 }
-#chartPC{ width:100%; height:340px }
-.scroll{ overflow-x:auto }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 14px 10px; min-width:0 }
+.verdict{ display:flex; gap:14px; align-items:center; border-left:5px solid var(--green) }
+.verdict p{ margin:0; font-size:15px; font-weight:500 }
+.verdict b{ color:var(--red) }
+.kpis{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px }
+.kpi{ background:var(--card); border:1px solid var(--line); border-top:4px solid var(--green); border-radius:8px; padding:10px 12px }
+.kpi.amber{ border-top-color:var(--amber) } .kpi.red{ border-top-color:var(--red) }
+.kpi .l{ color:var(--muted); font-size:12px } .kpi .v{ font-size:22px; font-weight:700; line-height:1.3; font-variant-numeric:tabular-nums }
+.kpi .s{ font-size:12px; color:var(--muted) }
+.duo{ display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.dot{ width:10px; height:10px; border-radius:50%; display:inline-block; flex:none }
+.dot.g{ background:var(--green) } .dot.a{ background:var(--amber) } .dot.r{ background:var(--red) }
+.num{ display:inline-flex; width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff; font-size:13px; align-items:center; justify-content:center; flex:none }
+.num.a{ background:var(--amber) }
+.take{ font-size:13.5px; margin:6px 2px 0; color:var(--fg) } .take b{ font-weight:700 }
+.note{ color:var(--muted); font-size:12px; margin:4px 2px 0 }
+.ch{ width:100%; height:300px } .ch.s{ height:260px } .ch.t{ height:340px }
+table{ border-collapse:collapse; width:100%; font-size:13.5px } th,td{ border-bottom:1px solid var(--line); padding:8px; text-align:left; vertical-align:middle }
+th{ color:var(--muted); font-weight:500 }
+@media (max-width:860px){ .kpis{ grid-template-columns:repeat(3,1fr) } .duo{ grid-template-columns:1fr } }
+@media (max-width:480px){ .kpis{ grid-template-columns:repeat(2,1fr) } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav><a href="./">← 回營收與三率圖表</a></nav>
   <h1>Marvell-資產負債表檢查<span class="tk">Marvell Technology (MRVL)</span></h1>
-  <p class="meta">資料：26Q3 10-Q（2026/10/31），對照 26Q1、26Q2 10-Q 與 FY26 10-K。</p>
-  <div class="card"><p class="lead">結論：資產負債表本身健康，看不到財務惡化或會計操作的跡象。真正值得注意的是表外的承諾與風險，尤其是對晶圓廠的採購承諾，9 個月內放大 4.5 倍。</p></div>
+  <p class="meta">26Q3 10-Q（2026/10/31），對照 26Q1、26Q2 10-Q 與 FY26 10-K。綠＝健康、黃＝留意、紅＝重視。</p>
 
-  <h2>一、基本面：大致健康</h2>
-  <div class="card scroll"><table>
-    <tr><th>項目</th><th>2026/1/31</th><th>2026/10/31</th><th>判斷</th></tr>
-    <tr><td>現金</td><td class="n">2.64B</td><td class="n">3.92B</td><td><span class="tag ok">健康</span></td></tr>
-    <tr><td>負債</td><td class="n">4.47B</td><td class="n">4.96B</td><td><span class="tag ok">健康</span>淨負債約 1.0B；短期負債已清掉，下一筆到期是 2028 年的 1.25B；3B 循環信用額度未動用</td></tr>
-    <tr><td>應收帳款天數</td><td class="n">約 90 天</td><td class="n">約 67 天</td><td><span class="tag ok">健康</span>營收大增，收款反而變快</td></tr>
-    <tr><td>存貨</td><td class="n">1.39B</td><td class="n">1.64B</td><td><span class="tag ok">健康</span>存貨天數約 118 → 100 天；81% 是在製品，為下一季備貨</td></tr>
-    <tr><td>應付帳款天數</td><td class="n">—</td><td class="n">約 81 天</td><td><span class="tag ok">健康</span></td></tr>
-  </table>
-  <p class="note">[註1]：天數用 GAAP 銷貨成本，以單季、91 天計。</p></div>
+  <div class="card verdict"><p>表內健康，沒有財務惡化或會計操作跡象；真正要盯的是<b>表外承諾</b>，尤其採購承諾 9 個月放大 <b>4.5 倍</b>。</p></div>
 
-  <h2>二、值得重視的五件事</h2>
-  <div class="card">
-    <h3>1. 採購承諾暴增（最重要）</h3>
-    <div id="chartPC"></div>
-    <ul>
-      <li>這筆對晶圓、封測廠的不可取消承諾不在資產負債表上，9 個月放大 4.5 倍。其中 FY28（約日曆 2027 年）要付 5.64B，FY29、FY30 各約 2.3–2.4B。</li>
-      <li>供應商產能預付款：非流動部分從 279M 增加到 743M，流動部分也增加；公司全年目標預付約 1B。</li>
-      <li><b>意義：</b>公司用現金和合約鎖產能，換取 2027 年營收 &gt;22B 的供應。需求照計畫是競爭優勢；AI 資本支出若放緩，就變成存貨或減損風險，且無法取消。</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>2. 客戶高度集中，而且越來越集中</h3>
-    <ul>
-      <li>Distributor A 占營收：FY26 約 37% → 26Q1 45% → 26Q2 44% → 26Q3 <b>46%</b>。</li>
-      <li>直接客戶 Customer A：26Q3 占 22%，去年同期 11%。前 4 大客戶占應收帳款 72%。</li>
-      <li>出貨到亞洲占營收 86%（去年同期 77%）。目前沒有呆帳跡象，但一個客戶或通路出問題，影響會很大。</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>3. Celestial 的 earn-out 負債是會大幅波動的估計值</h3>
-    <ul>
-      <li>負債從收購時的 316M 升到 750M，26Q3 小幅降到 702M。最多可能要付 233M 現金加 <b>22.4M 股</b>（以約 $161 股價計超過 $3.6B）。</li>
-      <li>用蒙地卡羅模型估算，屬於最難驗證的 Level 3；變動進入 GAAP 業外損益，9 個月認列 386M 損失。公司另買 300M 遠期股票合約對沖。</li>
-      <li><b>反直覺之處：</b>scale-up 光學越成功，這筆負債和股數稀釋就越大；non-GAAP 會剔除它，容易被忽略。</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>4. 帳上權益以商譽和無形資產為主</h3>
-    <ul>
-      <li>商譽加無形資產 16.1B，占總資產 57%、股東權益 85%；扣掉後有形權益只剩約 2.9B。</li>
-      <li>今年商譽增加 2.9B，主要來自 Celestial（商譽 2.39B、無形資產 951M）。</li>
-      <li>Lumentum 案若完成，依 S-4 估計還會再增加商譽約 30.4B、無形資產約 23.7B，未來減損的金額可能很大。</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>5. 現金轉換率偏低，股權報酬幾乎都被稀釋吃掉</h3>
-    <ul>
-      <li>前 9 個月營業現金流 2.02B，減資本支出 464M（年增 93%），自由現金流約 1.56B，只有 non-GAAP 淨利 2.61B 的 <b>約 60%</b>。</li>
-      <li>股票酬勞 833M，年增 86%。為員工代扣稅另付 588M，和回購 600M 差不多。</li>
-      <li>加上 Celestial 發行 24.5M 股、NVIDIA 2B 可轉換特別股，回購只是在抵銷稀釋，沒有實際減少股數。</li>
-    </ul>
+  <div class="kpis">
+    <div class="kpi"><div class="l">現金</div><div class="v">3.92B</div><div class="s">年初 2.64B</div></div>
+    <div class="kpi"><div class="l">淨負債</div><div class="v">1.04B</div><div class="s">下筆到期 2028</div></div>
+    <div class="kpi"><div class="l">應收帳款天數</div><div class="v">67 天</div><div class="s">年初 90 天</div></div>
+    <div class="kpi"><div class="l">存貨天數</div><div class="v">100 天</div><div class="s">年初 118 天</div></div>
+    <div class="kpi amber"><div class="l">自由現金流／淨利</div><div class="v">60%</div><div class="s">前 9 個月</div></div>
+    <div class="kpi red"><div class="l">採購承諾</div><div class="v">12.1B</div><div class="s">年初 2.7B（×4.5）</div></div>
   </div>
 
-  <h2>三、表外或尚未入帳的項目</h2>
-  <div class="card scroll"><table>
-    <tr><th>項目</th><th>金額</th><th>說明</th></tr>
-    <tr><td>Google 認股權證</td><td class="n">8.1B</td><td>公允價值；不是負債，隨 Google 相關營收認列逐步從營收扣除，目前尚未歸屬</td></tr>
-    <tr><td>Lumentum 分手費</td><td class="n">5.8B／3.2B</td><td>3.2B 為監管未通過時。5.8B 大於目前現金 3.9B，若交易破局負擔不小</td></tr>
-    <tr><td>資本支出承諾</td><td class="n">505M</td><td>大部分在 12 個月內支付</td></tr>
+  <h2><span class="dot g"></span>一、表內：大致健康</h2>
+  <div class="duo">
+    <div class="card"><div id="cBS" class="ch t"></div>
+      <p class="take">資產有 <b>57%</b> 是商譽與無形資產；負債只占三分之一，槓桿低。</p></div>
+    <div class="card"><div id="cWC" class="ch t"></div>
+      <p class="take">營收大增，收款與存貨週轉反而<b>變快</b>。</p></div>
+  </div>
+  <p class="note">[註1]：天數用 GAAP 銷貨成本，以單季、91 天計。</p>
+
+  <h2><span class="dot r"></span>二、值得重視的五件事</h2>
+
+  <div class="card">
+    <h3><span class="num">1</span>採購承諾暴增（最重要）</h3>
+    <div class="duo">
+      <div id="cPC" class="ch"></div>
+      <div id="cPS" class="ch"></div>
+    </div>
+    <p class="take">不可取消、不在表內。用現金和合約鎖住 2027 年的產能：<b>需求照計畫是優勢，AI 資本支出放緩就變成存貨或減損風險。</b></p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">2</span>客戶高度集中，而且越來越集中</h3>
+    <div class="duo">
+      <div id="cCC" class="ch"></div>
+      <div id="cAR" class="ch"></div>
+    </div>
+    <p class="take">一家通路商占營收近一半，前 4 大客戶占應收帳款 72%；出貨到亞洲占營收 86%（去年同期 77%）。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num a">3</span>Celestial earn-out：會大幅波動的估計負債</h3>
+    <div class="duo">
+      <div id="cEO" class="ch"></div>
+      <div id="cEM" class="ch"></div>
+    </div>
+    <p class="take">Level 3 模型估值，變動進 GAAP 業外（9 個月 −386M），non-GAAP 看不到。<b>scale-up 光學越成功，負債與稀釋越大。</b></p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num a">4</span>權益以商譽和無形資產為主</h3>
+    <div class="duo">
+      <div id="cGW" class="ch"></div>
+      <div id="cLM" class="ch"></div>
+    </div>
+    <p class="take">有形權益只剩約 2.9B；Lumentum 完成後商譽與無形資產還會再增加約 54B，未來減損的金額可能很大。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num a">5</span>現金轉換率偏低，回購只抵銷稀釋</h3>
+    <div class="duo">
+      <div id="cFC" class="ch"></div>
+      <div id="cSB" class="ch"></div>
+    </div>
+    <p class="take">預付款、存貨與資本支出（年增 93%）壓低自由現金流；回購 600M 約等於替員工代扣稅的 588M，股數沒有實際減少。</p>
+  </div>
+
+  <h2><span class="dot a"></span>三、表外或尚未入帳的項目</h2>
+  <div class="card"><div id="cOB" class="ch s"></div>
+    <p class="take">Lumentum 分手費 5.8B 大於帳上現金；Google 權證 8.1B 會隨營收認列逐步沖減營收（目前尚未歸屬）。</p></div>
+
+  <h2>四、追蹤清單</h2>
+  <div class="card"><table>
+    <tr><th>指標</th><th>目前</th><th>警戒線</th><th>狀態</th></tr>
+    <tr><td>採購承諾＋預付款增速 vs 營收指引上修幅度</td><td>承諾 9 個月 ×4.5</td><td>增速持續高於營收上修</td><td><span class="dot r"></span></td></tr>
+    <tr><td>存貨天數／在製品占比</td><td>100 天／81%</td><td>&gt;110 天，或成品占比上升</td><td><span class="dot g"></span></td></tr>
+    <tr><td>Distributor A 營收占比</td><td>46%</td><td>&gt;50%</td><td><span class="dot a"></span></td></tr>
+    <tr><td>Earn-out 負債公允價值</td><td>702M</td><td>大幅跳升（代表稀釋增加）</td><td><span class="dot a"></span></td></tr>
+    <tr><td>自由現金流／non-GAAP 淨利</td><td>60%</td><td>回到 80% 以上才算正常</td><td><span class="dot a"></span></td></tr>
   </table></div>
-
-  <h2>四、要追蹤的指標</h2>
-  <div class="card"><ul>
-    <li>每季採購承諾和預付款的增加速度，是否超過營收指引的上修幅度。</li>
-    <li>存貨天數是否回升到 110 天以上，或在製品占比下降、成品增加（代表出貨不順）。</li>
-    <li>Distributor A 的營收占比，以及前 4 大客戶占應收帳款的比例。</li>
-    <li>Earn-out 負債和遠期合約的公允價值變動。</li>
-    <li>自由現金流占 non-GAAP 淨利的比例，能否回到 80% 以上。</li>
-  </ul></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts.js"></script>
 <script>
 (function(){
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-  var fg=tok("--fg"), muted=tok("--muted"), grid=tok("--grid"), card=tok("--card"), font=tok("--font");
-  Highcharts.chart("chartPC",{
-    chart:{ type:"column", backgroundColor:card, style:{fontFamily:font}, spacing:[10,10,8,8] },
-    title:{ text:"不可取消採購承諾（晶圓、封測）", style:{color:fg,fontSize:"14px",fontWeight:"700"} },
-    subtitle:{ text:"10-K／10-Q 承諾附註，十億美元", style:{color:muted,fontSize:"11px"} },
-    credits:{ enabled:false }, legend:{ enabled:false },
-    xAxis:{ categories:["2026/1/31","2026/4/30","2026/7/31","2026/10/31"], lineColor:grid, labels:{style:{color:muted}} },
-    yAxis:{ title:{text:null}, gridLineColor:grid, labels:{format:"{value}B",style:{color:muted}} },
-    tooltip:{ valueSuffix:"B", backgroundColor:card, style:{color:fg} },
-    plotOptions:{ column:{ borderWidth:0, color:tok("--bar"), dataLabels:{ enabled:true, format:"{y}B", style:{color:fg,textOutline:"none",fontWeight:"500"} } } },
-    series:[{ name:"採購承諾", data:[2.67,2.76,8.52,12.09] }]
+  var C={ fg:tok("--fg"), muted:tok("--muted"), grid:tok("--grid"), card:tok("--card"), font:tok("--font"),
+    blue:tok("--blue"), navy:tok("--navy"), lblue:tok("--lblue"), green:tok("--green"), amber:tok("--amber"), red:tok("--red"), grey:tok("--grey") };
+  var Q4=["25Q4","26Q1","26Q2","26Q3"], D4=["2026/1/31","2026/4/30","2026/7/31","2026/10/31"];
+  Highcharts.setOptions({
+    chart:{ backgroundColor:"transparent", style:{fontFamily:C.font}, spacing:[8,8,6,4] },
+    title:{ style:{color:C.fg,fontSize:"14px",fontWeight:"700"} }, subtitle:{ style:{color:C.muted,fontSize:"11px"} },
+    credits:{ enabled:false },
+    legend:{ itemStyle:{color:C.fg,fontSize:"12px",fontWeight:"400"}, itemHoverStyle:{color:C.fg}, itemHiddenStyle:{color:"#9aa5b1"} },
+    xAxis:{ lineColor:C.grid, tickColor:C.grid, labels:{style:{color:C.muted,fontSize:"11px"}} },
+    yAxis:{ gridLineColor:C.grid, title:{text:null}, labels:{style:{color:C.muted,fontSize:"11px"}} },
+    tooltip:{ backgroundColor:C.card, borderColor:C.grid, style:{color:C.fg,fontSize:"12px"} },
+    plotOptions:{ series:{ states:{inactive:{opacity:1}} }, column:{ borderWidth:0 } }
   });
+  var DL={ enabled:true, style:{color:C.fg,fontSize:"11px",fontWeight:"500",textOutline:"none"} };
+
+  // 一-1 資產負債結構（2026/10/31）
+  Highcharts.chart("cBS",{ chart:{type:"column"}, title:{text:"資產負債結構（2026/10/31）"}, subtitle:{text:"十億美元"},
+    xAxis:{ categories:["資產","負債＋權益"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+    legend:{ enabled:true },
+    tooltip:{ pointFormat:'<span style="color:{point.color}">●</span> {series.name}: <b>{point.y:.2f}B</b><br>' },
+    plotOptions:{ column:{ stacking:"normal", pointPadding:0.08, groupPadding:0.12,
+      dataLabels:{ enabled:true, formatter:function(){ return this.y>=1.8?this.series.name:""; }, style:{color:"#fff",fontSize:"11px",fontWeight:"500",textOutline:"none"} } } },
+    series:[
+      { name:"現金", color:C.green, data:[3.92,null], legendIndex:0 },
+      { name:"應收＋存貨＋其他流動", color:C.blue, data:[4.50,null] },
+      { name:"固定資產＋其他", color:C.grey, data:[3.92,null] },
+      { name:"商譽＋無形資產", color:C.red, data:[16.13,null] },
+      { name:"負債", color:C.navy, data:[null,9.41] },
+      { name:"股東權益", color:C.lblue, data:[null,19.07] }
+    ] });
+
+  // 一-2 營運資金天數
+  Highcharts.chart("cWC",{ title:{text:"營運資金天數"}, subtitle:{text:"天"},
+    xAxis:{ categories:Q4 }, yAxis:{ min:40 },
+    tooltip:{ shared:true, valueSuffix:" 天" },
+    plotOptions:{ line:{ marker:{enabled:true,radius:4}, dataLabels:DL } },
+    series:[
+      { type:"line", name:"存貨天數", color:C.blue, data:[118,110,97,100] },
+      { type:"line", name:"應收帳款天數", color:C.green, data:[90,70,74,67] },
+      { type:"line", name:"應付帳款天數", color:C.grey, data:[91,56,57,81] }
+    ] });
+
+  // 1-a 採購承諾
+  Highcharts.chart("cPC",{ title:{text:"不可取消採購承諾"}, subtitle:{text:"晶圓與封測廠，十億美元；線＝產能預付款（非流動）"},
+    xAxis:{ categories:D4 },
+    yAxis:[{ labels:{format:"{value}B"} },{ opposite:true, labels:{format:"{value}M"}, min:0 }],
+    tooltip:{ shared:true },
+    series:[
+      { type:"column", name:"採購承諾", data:[2.67,2.76,8.52,{y:12.09,color:C.red}], color:C.blue, dataLabels:{...DL,format:"{y}B"}, tooltip:{valueSuffix:"B"} },
+      { type:"line", name:"產能預付款", yAxis:1, color:C.amber, marker:{enabled:true}, data:[279,263,487,743], tooltip:{valueSuffix:"M"} }
+    ] });
+  // 1-b 付款時程
+  Highcharts.chart("cPS",{ chart:{type:"bar"}, title:{text:"12.1B 什麼時候要付"}, subtitle:{text:"依財年，十億美元"},
+    xAxis:{ categories:["FY27 剩餘（26Q4）","FY28（≈2027）","FY29（≈2028）","FY30（≈2029）","FY31 以後"] },
+    yAxis:{ labels:{format:"{value}B"} }, legend:{enabled:false}, tooltip:{valueSuffix:"B"},
+    series:[{ name:"採購承諾", data:[1.58,{y:5.64,color:C.red},2.28,2.42,0.18], color:C.blue, dataLabels:{...DL,format:"{y}B"} }] });
+
+  // 2-a 營收集中度
+  Highcharts.chart("cCC",{ title:{text:"營收占比：最大客戶"}, subtitle:{text:"%"},
+    xAxis:{ categories:["25Q1","25Q2","25Q3","26Q1","26Q2","26Q3"] }, yAxis:{ min:0, max:60, labels:{format:"{value}%"} },
+    tooltip:{ shared:true, valueSuffix:"%" },
+    plotOptions:{ line:{ marker:{enabled:true,radius:4} } },
+    series:[
+      { type:"line", name:"Distributor A（通路商）", color:C.red, data:[36,34,38,45,44,{y:46,dataLabels:{...DL,format:"{y}%"}}] },
+      { type:"line", name:"Customer A（直接客戶）", color:C.navy, data:[16,16,11,16,16,{y:22,dataLabels:{...DL,format:"{y}%"}}] }
+    ] });
+  // 2-b 應收集中度
+  Highcharts.chart("cAR",{ chart:{type:"pie"}, title:{text:"應收帳款集中度（2026/10/31）"}, subtitle:{text:"占應收帳款總額"},
+    tooltip:{ pointFormat:"<b>{point.y}%</b>" },
+    plotOptions:{ pie:{ innerSize:"55%", borderWidth:0, dataLabels:{ enabled:true, format:"{point.name}<br>{point.y}%", style:{color:C.fg,fontSize:"12px",fontWeight:"500",textOutline:"none"} } } },
+    series:[{ data:[{name:"前 4 大客戶",y:72,color:C.red},{name:"其他",y:28,color:C.grey}] }] });
+
+  // 3-a earn-out 負債
+  Highcharts.chart("cEO",{ title:{text:"Earn-out 負債公允價值"}, subtitle:{text:"百萬美元"},
+    xAxis:{ categories:["收購日","2026/4/30","2026/7/31","2026/10/31"] }, legend:{enabled:false}, tooltip:{valueSuffix:"M"},
+    series:[{ type:"column", name:"Earn-out 負債", color:C.amber, data:[316,648,750,702], dataLabels:{...DL,format:"{y}M"} }] });
+  // 3-b 帳列 vs 最大可能
+  Highcharts.chart("cEM",{ chart:{type:"bar"}, title:{text:"帳列負債 vs 最多可能要付"}, subtitle:{text:"十億美元；股票以約 $161 計"},
+    xAxis:{ categories:["帳列（機率加權）","最多可能"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+    tooltip:{ valueSuffix:"B" },
+    plotOptions:{ bar:{ stacking:"normal", borderWidth:0 } },
+    series:[
+      { name:"帳列負債", color:C.amber, data:[0.70,null], dataLabels:{...DL,format:"{y}B"} },
+      { name:"現金 233M", color:C.navy, data:[null,0.23] },
+      { name:"22.4M 股（約占 2.4%）", color:C.red, data:[null,3.61], dataLabels:{...DL,format:"合計約 3.8B",color:"#fff",style:{color:"#fff",textOutline:"none",fontWeight:"500"}} }
+    ] });
+
+  // 4-a 有形 vs 無形權益
+  Highcharts.chart("cGW",{ chart:{type:"column"}, title:{text:"股東權益組成"}, subtitle:{text:"十億美元"},
+    xAxis:{ categories:D4 }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+    tooltip:{ shared:true, valueSuffix:"B" },
+    plotOptions:{ column:{ stacking:"normal" } },
+    series:[
+      { name:"商譽＋無形資產", color:C.red, data:[12.82,16.45,16.22,16.13] },
+      { name:"有形權益", color:C.green, data:[1.49,1.77,2.31,2.93], dataLabels:{...DL,format:"{y}B"} }
+    ] });
+  // 4-b Lumentum 後
+  Highcharts.chart("cLM",{ chart:{type:"column"}, title:{text:"商譽＋無形資產：Lumentum 前後"}, subtitle:{text:"十億美元；Lumentum 後依 S-4 估"},
+    xAxis:{ categories:["2026/10/31","Lumentum 完成後"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+    tooltip:{ shared:true, valueSuffix:"B" },
+    plotOptions:{ column:{ stacking:"normal" } },
+    series:[
+      { name:"現有", color:C.red, data:[16.13,16.13] },
+      { name:"Lumentum 商譽 30.4＋無形 23.7", color:"#F2A5A8", data:[null,54.1], dataLabels:{...DL,formatter:function(){return "合計約 70B";}} }
+    ] });
+
+  // 5-a 自由現金流 vs 淨利
+  Highcharts.chart("cFC",{ title:{text:"自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝轉換率"},
+    xAxis:{ categories:["26Q1","26Q2","26Q3"] },
+    yAxis:[{ labels:{format:"{value}"} },{ opposite:true, min:0, max:100, labels:{format:"{value}%"} }],
+    tooltip:{ shared:true },
+    series:[
+      { type:"column", name:"non-GAAP 淨利", color:C.grey, data:[718,866,1025], tooltip:{valueSuffix:"M"} },
+      { type:"column", name:"自由現金流", color:C.blue, data:[483,479,594], tooltip:{valueSuffix:"M"} },
+      { type:"line", name:"轉換率", yAxis:1, color:C.amber, marker:{enabled:true}, data:[67,55,58], dataLabels:{...DL,format:"{y}%"}, tooltip:{valueSuffix:"%"} }
+    ] });
+  // 5-b 回購 vs 稀釋
+  Highcharts.chart("cSB",{ chart:{type:"bar"}, title:{text:"前 9 個月：股東回饋 vs 股權成本"}, subtitle:{text:"百萬美元"},
+    xAxis:{ categories:["回購","替員工代扣稅（淨額交割）","股票酬勞費用"] }, legend:{enabled:false}, tooltip:{valueSuffix:"M"},
+    series:[{ name:"金額", data:[{y:600,color:C.green},{y:588,color:C.amber},{y:833,color:C.red}], dataLabels:{...DL,format:"{y}M"} }] });
+
+  // 三 表外項目
+  Highcharts.chart("cOB",{ chart:{type:"bar"}, title:{text:"表外承諾與或有負擔 vs 帳上現金"}, subtitle:{text:"十億美元"},
+    xAxis:{ categories:["帳上現金","Lumentum 分手費（一般）","Lumentum 分手費（監管未過）","Google 權證公允價值","採購承諾"] },
+    legend:{enabled:false}, tooltip:{valueSuffix:"B"},
+    series:[{ name:"金額", data:[{y:3.92,color:C.green},{y:5.8,color:C.red},{y:3.2,color:C.amber},{y:8.1,color:C.amber},{y:12.09,color:C.red}], dataLabels:{...DL,format:"{y}B"} }] });
 })();
 </script>
 </body>
