@@ -32,7 +32,7 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
 .tg[aria-pressed="true"]{ background:#3bbd8f; border-color:#3bbd8f; color:#fff }
 .tg:focus-visible{ outline:2px solid var(--bar); outline-offset:1px }
 h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
-#chartSeg{ width:100%; height:440px }
+#chartSeg{ width:100%; height:440px } #chartMg{ width:100%; height:420px }
 @media (max-width:480px){ #chart{ height:420px } h1{ font-size:19px } }
 </style>
 
@@ -44,6 +44,9 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
   <p class="note">[註2]：2027 年營收超過 220 億美元，年增超過 80%；資料中心年增約 100%，客製化成長超過 2 倍（26Q3 法說會）。</p>
   <h2>資料中心三大 Segment 營收（2025–2028）</h2>
   <div class="card"><div id="chartSeg"></div></div>
+
+  <h2>Non-GAAP 毛利率、營業利益率和淨利率</h2>
+  <div class="card"><button type="button" class="tg" id="tgMg" aria-pressed="true">2027 模型預估</button><div id="chartMg"></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highstock.js"></script>
@@ -134,6 +137,49 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
     if(segChart){ segChart.destroy(); }
     segChart=Highcharts.chart("chartSeg",opts);
   }
+  /* ---------- Non-GAAP 三率：23Q4–26Q3 實際（8-K）、26Q4E 指引中值、27Q1–27Q4 估值模版 ---------- */
+  var MG_Q=["23Q4","24Q1","24Q2","24Q3","24Q4","25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3","26Q4","27Q1","27Q2","27Q3","27Q4"];
+  var MG_LAST=11, MG_EST=12;   // 索引：26Q3 最後實際、26Q4 指引
+  var MG=[
+    { name:"毛利率", c:"#1F78B4", v:[63.87,62.37,61.87,60.49,60.09,59.81,59.39,59.68,58.99,58.89,58.92,58.41,59.50,60.00,59.70,59.40,59.10] },
+    { name:"營業利益率", c:"#FF3333", v:[33.83,23.28,26.06,29.69,33.71,34.15,34.83,36.30,35.69,35.03,36.62,37.50,40.01,41.87,42.30,43.13,44.25] },
+    { name:"淨利率", c:"#F5A623", v:[28.15,17.81,20.91,24.60,29.24,28.49,29.19,31.57,30.88,29.70,31.61,32.47,34.77,35.72,36.18,36.97,38.02] }
+  ];
+  var mgChart, mgOn=true;
+  function buildMg(){
+    var fg=tok("--fg"), muted=tok("--muted"), grid=tok("--grid"), card=tok("--card"), font=tok("--font");
+    var series=[];
+    MG.forEach(function(m,k){
+      series.push({ id:"mg"+k, name:m.name, type:"line", color:m.c, legendIndex:k,
+        data:m.v.slice(0,MG_EST+1).map(function(v,i){ return [i,v]; }),
+        zoneAxis:"x", zones:[{value:MG_LAST+0.01},{dashStyle:"ShortDash"}] });
+      series.push({ name:m.name, grp:"m27", linkedTo:"mg"+k, type:"line", color:m.c, dashStyle:"ShortDash", visible:mgOn,
+        data:m.v.slice(MG_EST).map(function(v,i){ return [MG_EST+i,v]; }) });
+    });
+    var opts={
+      chart:{ backgroundColor:card, style:{fontFamily:font}, spacing:[10,16,8,8] },
+      title:{ text:"Non-GAAP 三率", style:{color:fg,fontSize:"15px",fontWeight:"700"} },
+      subtitle:{ text:"8-K｜26Q4(E)＝指引中值｜2027＝估值模版", style:{color:muted,fontSize:"11px"} },
+      credits:{ enabled:false },
+      legend:{ enabled:true, itemStyle:{color:fg,fontSize:"12px",fontWeight:"400"}, itemHiddenStyle:{color:"#9aa5b1"}, itemHoverStyle:{color:fg}, symbolRadius:6 },
+      xAxis:{ categories:MG_Q, min:0, max:mgOn?MG_Q.length-1:MG_EST, lineColor:grid, tickColor:grid, labels:{style:{color:muted,fontSize:"11px"}},
+        plotBands:[{ from:MG_LAST+0.5, to:MG_Q.length, color:"rgba(66,169,229,0.07)",
+          label:{ text:"預估", style:{color:muted,fontSize:"11px"}, y:14 } }] },
+      yAxis:{ title:{text:"Percent",style:{color:muted,fontSize:"11px"}}, gridLineColor:grid, min:10, max:70, tickInterval:10,
+        labels:{ format:"{value}%", style:{color:muted,fontSize:"11px"} } },
+      tooltip:{ shared:true, useHTML:true, backgroundColor:card, borderColor:grid, style:{color:fg,fontSize:"12px"},
+        formatter:function(){ var i=this.points[0].point.x, s="<b>"+MG_Q[i]+"</b>", seen={};
+          this.points.forEach(function(p){ if(seen[p.series.name]) return; seen[p.series.name]=1;
+            s+='<br><span style="color:'+p.series.color+'">●</span> '+p.series.name+": <b>"+p.y.toFixed(1)+"%</b>"; });
+          return s+(i>MG_LAST?"<br><span style=\"color:"+muted+"\">"+(i===MG_EST?"預估（指引中值）":"模型預估（估值模版）")+"</span>":""); } },
+      plotOptions:{ line:{ lineWidth:2, marker:{enabled:true,radius:3,symbol:"circle"} }, series:{ states:{inactive:{opacity:1}} } },
+      series:series
+    };
+    if(mgChart){ mgChart.destroy(); }
+    mgChart=Highcharts.chart("chartMg",opts);
+  }
+  function applyMg(){ mgChart.series.forEach(function(s){ if(s.options.grp==="m27") s.setVisible(mgOn,false); });
+    mgChart.xAxis[0].setExtremes(0, mgOn?MG_Q.length-1:MG_EST, false); mgChart.redraw(); }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
   function build(){
@@ -194,11 +240,13 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
     if(chart){ chart.destroy(); }
     chart=Highcharts.stockChart("chart",opts);
     if(!on27) apply27(chart);
-    buildSeg();
+    buildSeg(); buildMg();
   }
   build();
   var b=document.getElementById("tg27");
   b.addEventListener("click",function(){ on27=!on27; b.setAttribute("aria-pressed",on27?"true":"false"); apply27(chart); });
+  var bm=document.getElementById("tgMg");
+  bm.addEventListener("click",function(){ mgOn=!mgOn; bm.setAttribute("aria-pressed",mgOn?"true":"false"); applyMg(); });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", build);
 })();
 </script>
