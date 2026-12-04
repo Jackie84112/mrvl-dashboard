@@ -42,7 +42,7 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
 .bsh3{ font-size:15px; font-weight:700; margin:0 0 4px; display:flex; align-items:center; gap:8px }
 .num{ display:inline-flex; width:22px; height:22px; border-radius:50%; background:#E5484D; color:#fff; font-size:13px; align-items:center; justify-content:center; flex:none }
 .num.a{ background:#E8A317 }
-.take{ font-size:13.5px; margin:6px 4px 2px; color:var(--fg) }
+.take{ font-size:12.5px; line-height:1.6; margin:6px 4px 2px; color:var(--fg) }
 .bscard{ padding:14px 14px 10px }
 h1.sec{ margin-top:26px }
 @media (max-width:760px){ .bsduo{ grid-template-columns:1fr } }
@@ -264,7 +264,7 @@ h1.sec{ margin-top:26px }
     var DL={ enabled:true, style:{color:fg,fontSize:"11px",fontWeight:"500",textOutline:"none"} };
     var Q4=["25Q4","26Q1","26Q2","26Q3"], D4=["2026/1/31","2026/4/30","2026/7/31","2026/10/31"];
     var base={ chart:{ backgroundColor:"transparent", style:{fontFamily:font}, spacing:[8,8,6,4] },
-      title:{ style:{color:fg,fontSize:"14px",fontWeight:"700"} }, subtitle:{ style:{color:muted,fontSize:"11px"} },
+      title:{ style:{color:fg,fontSize:"15px",fontWeight:"700"} }, subtitle:{ style:{color:muted,fontSize:"11px"} },
       credits:{ enabled:false },
       legend:{ itemStyle:{color:fg,fontSize:"12px",fontWeight:"400"}, itemHoverStyle:{color:fg}, itemHiddenStyle:{color:"#9aa5b1"} },
       xAxis:{ lineColor:grid, tickColor:grid, labels:{style:{color:muted,fontSize:"11px"}} },
@@ -316,12 +316,13 @@ h1.sec{ margin-top:26px }
       tooltip:{ shared:true, valueSuffix:"B" }, plotOptions:{ column:{ stacking:"normal" } },
       series:[ { name:"現有", color:K.red, data:[16.13,16.13] },
         { name:"併購 Lumentum：商譽 30.4＋無形 23.7", color:K.pink, data:[null,54.1], dataLabels:Highcharts.merge(DL,{formatter:function(){return "合計約 70B";}}) } ] });
-    mk("bsFC",{ title:{text:"自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝轉換率"},
+    mk("bsFC",{ title:{text:"營業現金流、自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝淨利潤-自由現金流轉換率"},
       xAxis:{ categories:["26Q1","26Q2","26Q3"] }, yAxis:[{},{ opposite:true, min:0, max:100, labels:{format:"{value}%"} }],
       tooltip:{ shared:true },
       series:[ { type:"column", name:"non-GAAP 淨利", color:K.grey, data:[718,866,1025], tooltip:{valueSuffix:"M"} },
+        { type:"column", name:"營業現金流", color:K.navy, data:[639,606,776], tooltip:{valueSuffix:"M"} },
         { type:"column", name:"自由現金流", color:K.blue, data:[483,479,594], tooltip:{valueSuffix:"M"} },
-        { type:"line", name:"轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, data:[67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%"}), tooltip:{valueSuffix:"%"} } ] });
+        { type:"line", name:"淨利潤-自由現金流轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, data:[67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%"}), tooltip:{valueSuffix:"%"} } ] });
   }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
