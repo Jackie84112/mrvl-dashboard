@@ -94,6 +94,7 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
     c.xAxis[0].setExtremes(mn,mx,true,false); rs.setSelected(i); }
   /* ---------- 資料中心三大 Segment（估值模版「Segment預估（2025-2030）」列 4／8／12） ---------- */
   var SEG_Y=["2025","2026E","2027E","2028E"];
+  var TOTREV=[8194.6,12251.3,22340.1,37523.5];   // 總營收（估值模版列 18）
   var SEG=[
     { name:"Interconnect", c:"#42A9E5", cl:"#A9D4F2", lc:"#1F78B4", v:[3049.0,6048.0,13086.1,18532.7] },
     { name:"Switching and storage", c:"#1F4E79", cl:"#8FA9C4", lc:"#1F4E79", v:[1551.3,2110.8,3141.5,4621.2] },
@@ -122,9 +123,9 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
         { title:{text:"Percent",style:{color:muted,fontSize:"11px"}}, opposite:true, gridLineWidth:0, labels:{ style:{color:muted,fontSize:"11px"} } }
       ],
       tooltip:{ shared:true, useHTML:true, backgroundColor:card, borderColor:grid, style:{color:fg,fontSize:"12px"},
-        formatter:function(){ var i=this.points[0].point.index, s="<b>"+SEG_Y[i]+"</b><br>資料中心合計: <b>"+fmtM(total[i])+" M</b>";
+        formatter:function(){ var i=this.points[0].point.index, s="<b>"+SEG_Y[i]+"</b><br>總營收: <b>"+fmtM(TOTREV[i])+" M</b><br>資料中心合計: <b>"+fmtM(total[i])+" M</b>（占總營收 "+(total[i]/TOTREV[i]*100).toFixed(1)+"%）";
           this.points.forEach(function(p){ var pct=p.series.options.yAxis===1;
-            s+='<br><span style="color:'+p.series.color+'">●</span> '+p.series.name+": <b>"+(pct?fmtP(p.y):fmtM(p.y)+" M")+"</b>"; });
+            s+='<br><span style="color:'+p.series.color+'">●</span> '+p.series.name+": <b>"+(pct?fmtP(p.y):fmtM(p.y)+" M")+"</b>"+(pct?"":"（占總營收 "+(p.y/TOTREV[i]*100).toFixed(1)+"%）"); });
           return s+(i>0?"<br><span style=\"color:"+muted+"\">預估（估值模版）</span>":""); } },
       plotOptions:{ column:{ stacking:"normal", borderWidth:0, pointPadding:0.12, groupPadding:0.18 },
         line:{ lineWidth:2 }, series:{ states:{inactive:{opacity:1}} } },
@@ -164,7 +165,7 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
         formatter:function(){ var s="<b>"+qLabel(this.x)+"</b>"; var isEst=this.x>cutoff;
           var tot=map[Object.keys(map).filter(function(k){return ts(k)===this.x;},this)[0]]; if(tot!=null) s+="<br>總營收: <b>"+fmtM(tot)+" M</b>";
           this.points.forEach(function(p){ var isPct=p.series.options.yAxis===1;
-            s+='<br><span style="color:'+p.color+'">●</span> '+p.series.name.replace(/^(26Q4|2027 模型)預估資料中心$/,'資料中心(預估)').replace(/^(26Q4 預估|2027 模型預估)\(L\)$/,'通訊及其他(預估)')+": <b>"+(isPct?fmtP(p.y):fmtM(p.y))+(isPct?"":" M")+"</b>"; });
+            s+='<br><span style="color:'+p.color+'">●</span> '+p.series.name.replace(/^(26Q4|2027 模型)預估資料中心$/,'資料中心(預估)').replace(/^(26Q4 預估|2027 模型預估)\(L\)$/,'通訊及其他(預估)')+": <b>"+(isPct?fmtP(p.y):fmtM(p.y))+(isPct?"":" M")+"</b>"+((!isPct&&tot&&!/未拆分/.test(p.series.name))?"（占總營收 "+(p.y/tot*100).toFixed(1)+"%）":""); });
           return s+(isEst?"<br><span style=\"color:"+muted+"\">"+(this.x>estEnd?"模型預估（估值模版）":"預估（指引中值）")+"</span>":""); } },
       plotOptions:{
         column:{ stacking:"normal", grouping:false, borderWidth:0, pointRange:Q, pointPadding:0.18, groupPadding:0, dataGrouping:{enabled:false} },
