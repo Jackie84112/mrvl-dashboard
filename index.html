@@ -88,19 +88,20 @@ h1.sec{ margin-top:26px }
     <p class="take">不可取消、不在表內。用現金和合約鎖住 2027 年的產能：<b>需求照計畫是優勢，AI 資本支出放緩就變成存貨或減損風險。</b></p>
   </div>
   <div class="card bscard">
-    <h3 class="bsh3"><span class="num">2</span>客戶高度集中，而且越來越集中</h3>
+    <h3 class="bsh3"><span class="num">2</span>客戶高度集中，且集中度上升</h3>
     <div class="bsduo"><div id="bsCC" class="bsch"></div><div id="bsAR" class="bsch"></div></div>
     <p class="take">一家通路商占營收近一半，前 4 大客戶占應收帳款 72%；出貨到亞洲占營收 86%（去年同期 77%）。</p>
+    <p class="take">隨 2027 年新 ASIC 出貨，占營收比例增加，單一客戶依賴度有望下降。</p>
   </div>
   <div class="card bscard">
-    <h3 class="bsh3"><span class="num a">3</span>權益以商譽和無形資產為主</h3>
+    <h3 class="bsh3"><span class="num a">3</span>資產以商譽和無形資產為主</h3>
     <div class="bsduo"><div id="bsGW" class="bsch"></div><div id="bsLM" class="bsch"></div></div>
-    <p class="take">有形權益只剩約 2.9B；Lumentum 完成後商譽與無形資產還會再增加約 54B，未來減損的金額可能很大。</p>
+    <p class="take">商譽與無形資產占總資產 57%；併購 Lumentum 將再增加約 54B，未來減損的金額可能很大。</p>
   </div>
   <div class="card bscard">
-    <h3 class="bsh3"><span class="num a">4</span>現金轉換率偏低，回購只抵銷稀釋</h3>
-    <div class="bsduo"><div id="bsFC" class="bsch"></div><div id="bsSB" class="bsch"></div></div>
-    <p class="take">預付款、存貨與資本支出（年增 93%）壓低自由現金流；回購 600M 約等於替員工代扣稅的 588M，股數沒有實際減少。</p>
+    <h3 class="bsh3"><span class="num a">4</span>現金轉換效率偏低</h3>
+    <div id="bsFC" class="bsch"></div>
+    <p class="take">預付款、存貨與資本支出（年增 93%）壓低營業現金流和自由現金流；如果延遲出貨，營運資金將受到進一步擠佔。</p>
   </div>
 </div>
 
@@ -305,25 +306,22 @@ h1.sec{ margin-top:26px }
       tooltip:{ pointFormat:"<b>{point.y}%</b>" },
       plotOptions:{ pie:{ innerSize:"55%", borderWidth:0, dataLabels:{ enabled:true, format:"{point.name}<br>{point.y}%", style:{color:fg,fontSize:"12px",fontWeight:"500",textOutline:"none"} } } },
       series:[{ data:[{name:"前 4 大客戶",y:72,color:K.red},{name:"其他",y:28,color:K.grey}] }] });
-    mk("bsGW",{ chart:{type:"column"}, title:{text:"股東權益組成"}, subtitle:{text:"十億美元"},
+    mk("bsGW",{ chart:{type:"column"}, title:{text:"總資產組成"}, subtitle:{text:"十億美元"},
       xAxis:{ categories:D4 }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
       tooltip:{ shared:true, valueSuffix:"B" }, plotOptions:{ column:{ stacking:"normal" } },
-      series:[ { name:"商譽＋無形資產", color:K.red, data:[12.82,16.45,16.22,16.13] },
-        { name:"有形權益", color:K.green, data:[1.49,1.77,2.31,2.93], dataLabels:Highcharts.merge(DL,{format:"{y}B"}) } ] });
-    mk("bsLM",{ chart:{type:"column"}, title:{text:"商譽＋無形資產：Lumentum 前後"}, subtitle:{text:"十億美元；Lumentum 後依 S-4 估"},
-      xAxis:{ categories:["2026/10/31","Lumentum 完成後"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+      series:[ { name:"商譽＋無形資產", color:K.red, data:[12.82,16.45,16.22,16.13], dataLabels:Highcharts.merge(DL,{format:"{y}B",style:{color:"#fff"}}) },
+        { name:"有形資產", color:K.green, data:[9.47,10.50,11.33,12.34], dataLabels:Highcharts.merge(DL,{format:"{y}B"}) } ] });
+    mk("bsLM",{ chart:{type:"column"}, title:{text:"商譽＋無形資產：併購 Lumentum"}, subtitle:{text:"十億美元；併購 Lumentum 依 S-4 估"},
+      xAxis:{ categories:["2026/10/31","併購 Lumentum"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
       tooltip:{ shared:true, valueSuffix:"B" }, plotOptions:{ column:{ stacking:"normal" } },
       series:[ { name:"現有", color:K.red, data:[16.13,16.13] },
-        { name:"Lumentum 商譽 30.4＋無形 23.7", color:K.pink, data:[null,54.1], dataLabels:Highcharts.merge(DL,{formatter:function(){return "合計約 70B";}}) } ] });
+        { name:"併購 Lumentum：商譽 30.4＋無形 23.7", color:K.pink, data:[null,54.1], dataLabels:Highcharts.merge(DL,{formatter:function(){return "合計約 70B";}}) } ] });
     mk("bsFC",{ title:{text:"自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝轉換率"},
       xAxis:{ categories:["26Q1","26Q2","26Q3"] }, yAxis:[{},{ opposite:true, min:0, max:100, labels:{format:"{value}%"} }],
       tooltip:{ shared:true },
       series:[ { type:"column", name:"non-GAAP 淨利", color:K.grey, data:[718,866,1025], tooltip:{valueSuffix:"M"} },
         { type:"column", name:"自由現金流", color:K.blue, data:[483,479,594], tooltip:{valueSuffix:"M"} },
         { type:"line", name:"轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, data:[67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%"}), tooltip:{valueSuffix:"%"} } ] });
-    mk("bsSB",{ chart:{type:"bar"}, title:{text:"前 9 個月：股東回饋 vs 股權成本"}, subtitle:{text:"百萬美元"},
-      xAxis:{ categories:["回購","替員工代扣稅（淨額交割）","股票酬勞費用"] }, legend:{enabled:false}, tooltip:{valueSuffix:"M"},
-      series:[{ name:"金額", data:[{y:600,color:K.green},{y:588,color:K.amber},{y:833,color:K.red}], dataLabels:Highcharts.merge(DL,{format:"{y}M"}) }] });
   }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
