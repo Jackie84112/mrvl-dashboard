@@ -37,6 +37,15 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
 .seg button{ font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:4px; padding:3px 10px; cursor:pointer }
 .seg button[aria-pressed="true"]{ background:#3bbd8f; border-color:#3bbd8f; color:#fff }
 .seg button:focus-visible{ outline:2px solid var(--bar); outline-offset:1px } #chartMg{ width:100%; height:420px }
+.bsduo{ display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.bsch{ width:100%; height:320px }
+.bsh3{ font-size:15px; font-weight:700; margin:0 0 4px; display:flex; align-items:center; gap:8px }
+.num{ display:inline-flex; width:22px; height:22px; border-radius:50%; background:#E5484D; color:#fff; font-size:13px; align-items:center; justify-content:center; flex:none }
+.num.a{ background:#E8A317 }
+.take{ font-size:13.5px; margin:6px 4px 2px; color:var(--fg) }
+.bscard{ padding:14px 14px 10px }
+h1.sec{ margin-top:26px }
+@media (max-width:760px){ .bsduo{ grid-template-columns:1fr } }
 @media (max-width:480px){ #chart{ height:420px } h1{ font-size:19px } }
 </style>
 
@@ -61,6 +70,38 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
 
   <h2>Non-GAAP 毛利率、營業利益率和淨利率</h2>
   <div class="card"><button type="button" class="tg" id="tgMg" aria-pressed="true">2027 模型預估</button><div id="chartMg"></div></div>
+
+  <h1 class="sec">Marvell-資產負債表<span class="tk">26Q3 10-Q（2026/10/31）</span></h1>
+  <h2>一、資產負債結構：基本健康</h2>
+  <div class="bsduo">
+    <div class="card bscard"><div id="bsBS" class="bsch"></div>
+      <p class="take">資產有 <b>57%</b> 是商譽與無形資產；負債只占三分之一，槓桿低。</p></div>
+    <div class="card bscard"><div id="bsWC" class="bsch"></div>
+      <p class="take">營收大增，收款與存貨週轉反而<b>變快</b>。</p></div>
+  </div>
+  <p class="note">[註3]：天數用 GAAP 銷貨成本，以單季、91 天計。</p>
+
+  <h2>二、潛在風險</h2>
+  <div class="card bscard">
+    <h3 class="bsh3"><span class="num">1</span>採購承諾暴增</h3>
+    <div class="bsduo"><div id="bsPC" class="bsch"></div><div id="bsPS" class="bsch"></div></div>
+    <p class="take">不可取消、不在表內。用現金和合約鎖住 2027 年的產能：<b>需求照計畫是優勢，AI 資本支出放緩就變成存貨或減損風險。</b></p>
+  </div>
+  <div class="card bscard">
+    <h3 class="bsh3"><span class="num">2</span>客戶高度集中，而且越來越集中</h3>
+    <div class="bsduo"><div id="bsCC" class="bsch"></div><div id="bsAR" class="bsch"></div></div>
+    <p class="take">一家通路商占營收近一半，前 4 大客戶占應收帳款 72%；出貨到亞洲占營收 86%（去年同期 77%）。</p>
+  </div>
+  <div class="card bscard">
+    <h3 class="bsh3"><span class="num a">3</span>權益以商譽和無形資產為主</h3>
+    <div class="bsduo"><div id="bsGW" class="bsch"></div><div id="bsLM" class="bsch"></div></div>
+    <p class="take">有形權益只剩約 2.9B；Lumentum 完成後商譽與無形資產還會再增加約 54B，未來減損的金額可能很大。</p>
+  </div>
+  <div class="card bscard">
+    <h3 class="bsh3"><span class="num a">4</span>現金轉換率偏低，回購只抵銷稀釋</h3>
+    <div class="bsduo"><div id="bsFC" class="bsch"></div><div id="bsSB" class="bsch"></div></div>
+    <p class="take">預付款、存貨與資本支出（年增 93%）壓低自由現金流；回購 600M 約等於替員工代扣稅的 588M，股數沒有實際減少。</p>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highstock.js"></script>
@@ -215,6 +256,75 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
     if(pieChart){ pieChart.destroy(); }
     pieChart=Highcharts.chart("chartPie",opts);
   }
+  /* ---------- 資產負債表（26Q3 10-Q；對照 26Q1、26Q2 10-Q 與 FY26 10-K） ---------- */
+  function buildBS(){
+    var fg=tok("--fg"), muted=tok("--muted"), grid=tok("--grid"), card=tok("--card"), font=tok("--font");
+    var K={ blue:"#42A9E5", navy:"#1F4E79", lblue:tok("--bar-est"), green:"#2E9E70", amber:"#E8A317", red:"#E5484D", grey:"#B8C2CC", pink:"#F2A5A8" };
+    var DL={ enabled:true, style:{color:fg,fontSize:"11px",fontWeight:"500",textOutline:"none"} };
+    var Q4=["25Q4","26Q1","26Q2","26Q3"], D4=["2026/1/31","2026/4/30","2026/7/31","2026/10/31"];
+    var base={ chart:{ backgroundColor:"transparent", style:{fontFamily:font}, spacing:[8,8,6,4] },
+      title:{ style:{color:fg,fontSize:"14px",fontWeight:"700"} }, subtitle:{ style:{color:muted,fontSize:"11px"} },
+      credits:{ enabled:false },
+      legend:{ itemStyle:{color:fg,fontSize:"12px",fontWeight:"400"}, itemHoverStyle:{color:fg}, itemHiddenStyle:{color:"#9aa5b1"} },
+      xAxis:{ lineColor:grid, tickColor:grid, labels:{style:{color:muted,fontSize:"11px"}} },
+      yAxis:{ gridLineColor:grid, title:{text:null}, labels:{style:{color:muted,fontSize:"11px"}} },
+      tooltip:{ backgroundColor:card, borderColor:grid, style:{color:fg,fontSize:"12px"} },
+      plotOptions:{ series:{ states:{inactive:{opacity:1}} }, column:{ borderWidth:0 }, bar:{ borderWidth:0 } } };
+    function mk(id,o){
+      if(o.yAxis && Array.isArray(o.yAxis)) o.yAxis=o.yAxis.map(function(y){ return Highcharts.merge(base.yAxis,y); });
+      var b=Highcharts.merge(base,{}); if(Array.isArray(o.yAxis)) delete b.yAxis;
+      return Highcharts.chart(id, Highcharts.merge(b,o)); }
+    mk("bsBS",{ chart:{type:"column"}, title:{text:"資產負債結構（2026/10/31）"}, subtitle:{text:"十億美元"},
+      xAxis:{ categories:["資產","負債＋權益"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+      tooltip:{ pointFormat:'<span style="color:{point.color}">●</span> {series.name}: <b>{point.y:.2f}B</b><br>' },
+      plotOptions:{ column:{ stacking:"normal", pointPadding:0.08, groupPadding:0.12,
+        dataLabels:{ enabled:true, formatter:function(){ return this.y>=1.8?this.series.name:""; }, style:{color:"#fff",fontSize:"11px",fontWeight:"500",textOutline:"none"} } } },
+      series:[ { name:"現金", color:K.green, data:[3.92,null] }, { name:"應收＋存貨＋其他流動", color:K.blue, data:[4.50,null] },
+        { name:"固定資產＋其他", color:K.grey, data:[3.92,null] }, { name:"商譽＋無形資產", color:K.red, data:[16.13,null] },
+        { name:"負債", color:K.navy, data:[null,9.41] }, { name:"股東權益", color:K.lblue, data:[null,19.07] } ] });
+    mk("bsWC",{ title:{text:"營運資金天數"}, subtitle:{text:"天"}, xAxis:{ categories:Q4 }, yAxis:{ min:40 },
+      tooltip:{ shared:true, valueSuffix:" 天" }, plotOptions:{ line:{ marker:{enabled:true,radius:4}, dataLabels:DL } },
+      series:[ { type:"line", name:"存貨天數", color:K.blue, data:[118,110,97,100] },
+        { type:"line", name:"應收帳款天數", color:K.green, data:[90,70,74,67] },
+        { type:"line", name:"應付帳款天數", color:K.grey, data:[91,56,57,81] } ] });
+    mk("bsPC",{ title:{text:"不可取消採購承諾"}, subtitle:{text:"晶圓與封測廠，十億美元；線＝產能預付款（非流動）"},
+      xAxis:{ categories:D4 }, yAxis:[{ labels:{format:"{value}B"} },{ opposite:true, min:0, labels:{format:"{value}M"} }],
+      tooltip:{ shared:true },
+      series:[ { type:"column", name:"採購承諾", color:K.blue, data:[2.67,2.76,8.52,{y:12.09,color:K.red}], dataLabels:Highcharts.merge(DL,{format:"{y}B"}), tooltip:{valueSuffix:"B"} },
+        { type:"line", name:"產能預付款", yAxis:1, color:K.amber, marker:{enabled:true}, data:[279,263,487,743], tooltip:{valueSuffix:"M"} } ] });
+    mk("bsPS",{ chart:{type:"bar"}, title:{text:"12.1B 什麼時候要付"}, subtitle:{text:"依財年，十億美元"},
+      xAxis:{ categories:["FY27 剩餘（26Q4）","FY28（≈2027）","FY29（≈2028）","FY30（≈2029）","FY31 以後"] },
+      yAxis:{ labels:{format:"{value}B"} }, legend:{enabled:false}, tooltip:{valueSuffix:"B"},
+      series:[{ name:"採購承諾", color:K.blue, data:[1.58,{y:5.64,color:K.red},2.28,2.42,0.18], dataLabels:Highcharts.merge(DL,{format:"{y}B"}) }] });
+    mk("bsCC",{ title:{text:"營收占比：最大客戶"}, subtitle:{text:"%"},
+      xAxis:{ categories:["25Q1","25Q2","25Q3","26Q1","26Q2","26Q3"] }, yAxis:{ min:0, max:60, labels:{format:"{value}%"} },
+      tooltip:{ shared:true, valueSuffix:"%" }, plotOptions:{ line:{ marker:{enabled:true,radius:4} } },
+      series:[ { type:"line", name:"Distributor A（通路商）", color:K.red, data:[36,34,38,45,44,{y:46,dataLabels:Highcharts.merge(DL,{format:"{y}%"})}] },
+        { type:"line", name:"Customer A（直接客戶）", color:K.navy, data:[16,16,11,16,16,{y:22,dataLabels:Highcharts.merge(DL,{format:"{y}%"})}] } ] });
+    mk("bsAR",{ chart:{type:"pie"}, title:{text:"應收帳款集中度（2026/10/31）"}, subtitle:{text:"占應收帳款總額"},
+      tooltip:{ pointFormat:"<b>{point.y}%</b>" },
+      plotOptions:{ pie:{ innerSize:"55%", borderWidth:0, dataLabels:{ enabled:true, format:"{point.name}<br>{point.y}%", style:{color:fg,fontSize:"12px",fontWeight:"500",textOutline:"none"} } } },
+      series:[{ data:[{name:"前 4 大客戶",y:72,color:K.red},{name:"其他",y:28,color:K.grey}] }] });
+    mk("bsGW",{ chart:{type:"column"}, title:{text:"股東權益組成"}, subtitle:{text:"十億美元"},
+      xAxis:{ categories:D4 }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+      tooltip:{ shared:true, valueSuffix:"B" }, plotOptions:{ column:{ stacking:"normal" } },
+      series:[ { name:"商譽＋無形資產", color:K.red, data:[12.82,16.45,16.22,16.13] },
+        { name:"有形權益", color:K.green, data:[1.49,1.77,2.31,2.93], dataLabels:Highcharts.merge(DL,{format:"{y}B"}) } ] });
+    mk("bsLM",{ chart:{type:"column"}, title:{text:"商譽＋無形資產：Lumentum 前後"}, subtitle:{text:"十億美元；Lumentum 後依 S-4 估"},
+      xAxis:{ categories:["2026/10/31","Lumentum 完成後"] }, yAxis:{ labels:{format:"{value}B"}, reversedStacks:false },
+      tooltip:{ shared:true, valueSuffix:"B" }, plotOptions:{ column:{ stacking:"normal" } },
+      series:[ { name:"現有", color:K.red, data:[16.13,16.13] },
+        { name:"Lumentum 商譽 30.4＋無形 23.7", color:K.pink, data:[null,54.1], dataLabels:Highcharts.merge(DL,{formatter:function(){return "合計約 70B";}}) } ] });
+    mk("bsFC",{ title:{text:"自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝轉換率"},
+      xAxis:{ categories:["26Q1","26Q2","26Q3"] }, yAxis:[{},{ opposite:true, min:0, max:100, labels:{format:"{value}%"} }],
+      tooltip:{ shared:true },
+      series:[ { type:"column", name:"non-GAAP 淨利", color:K.grey, data:[718,866,1025], tooltip:{valueSuffix:"M"} },
+        { type:"column", name:"自由現金流", color:K.blue, data:[483,479,594], tooltip:{valueSuffix:"M"} },
+        { type:"line", name:"轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, data:[67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%"}), tooltip:{valueSuffix:"%"} } ] });
+    mk("bsSB",{ chart:{type:"bar"}, title:{text:"前 9 個月：股東回饋 vs 股權成本"}, subtitle:{text:"百萬美元"},
+      xAxis:{ categories:["回購","替員工代扣稅（淨額交割）","股票酬勞費用"] }, legend:{enabled:false}, tooltip:{valueSuffix:"M"},
+      series:[{ name:"金額", data:[{y:600,color:K.green},{y:588,color:K.amber},{y:833,color:K.red}], dataLabels:Highcharts.merge(DL,{format:"{y}M"}) }] });
+  }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
   function build(){
@@ -275,7 +385,7 @@ h2{ font-size:18px; font-weight:700; margin:18px 0 0; text-wrap:balance }
     if(chart){ chart.destroy(); }
     chart=Highcharts.stockChart("chart",opts);
     if(!on27) apply27(chart);
-    buildSeg(); buildPie(); buildMg();
+    buildSeg(); buildPie(); buildMg(); buildBS();
   }
   build();
   var b=document.getElementById("tg27");
