@@ -50,10 +50,9 @@ h1.sec{ margin-top:26px }
 </style>
 
 <div class="wrap">
-  <nav style="font-size:13px"><a href="#bs" style="color:var(--bar);text-decoration:none">↓ 跳到資產負債表</a>　｜　<a href="balance.html" style="color:var(--bar);text-decoration:none">資產負債表檢查 →</a></nav>
   <h1>Marvell-營收趨勢（分 Segment）<span class="tk">Marvell Technology (MRVL)</span></h1>
   <p class="meta">季度營收分資料中心與通訊及其他（百萬美元），加上年增率與季增率。點圖例可開關各序列；上方 All / 5y / 10y 切換區間。</p>
-  <div class="card"><button type="button" class="tg" id="tg27" aria-pressed="true">2027 模型預估</button><div id="chart"></div></div>
+  <div class="card"><button type="button" class="tg" id="tg27" aria-pressed="false">2027 模型預估</button><div id="chart"></div></div>
   <p class="note">[註1]：2026 年全年營收約 122 億美元，年增約 49%；資料中心年增近 65%（由 40% 逐季上修），通訊及其他為低至中個位數成長（由 10% 下修）（26Q3 法說會）。</p>
   <p class="note">[註2]：2027 年營收超過 220 億美元，年增超過 80%；資料中心年增約 100%，ASIC 成長超過 2 倍（26Q3 法說會）。</p>
   <h2>資料中心三大 Segment 營收（2025–2028）</h2>
@@ -61,8 +60,8 @@ h1.sec{ margin-top:26px }
   <div class="card">
     <div class="seg" role="group" aria-label="選擇年度" id="pieYr">
       <button type="button" data-i="0" aria-pressed="false">2025</button>
-      <button type="button" data-i="1" aria-pressed="false">2026E</button>
-      <button type="button" data-i="2" aria-pressed="true">2027E</button>
+      <button type="button" data-i="1" aria-pressed="true">2026E</button>
+      <button type="button" data-i="2" aria-pressed="false">2027E</button>
       <button type="button" data-i="3" aria-pressed="false">2028E</button>
     </div>
     <div id="chartPie"></div>
@@ -142,7 +141,7 @@ h1.sec{ margin-top:26px }
   var dcYoy=Object.keys(dcAll).sort().map(function(k){ var b=dcAll[shift(k,-12)]; return [ts(k), b==null?null:+((dcAll[k]/b-1)*100).toFixed(2)]; });
   var cutoff=ts(LAST_ACTUAL), Q=92*864e5;
 
-  var on27=true;
+  var on27=false;
   function apply27(c){ c.series.forEach(function(s){ if(s.options.grp==="m27"||s.options.id==="m27"||s.options.linkedTo==="m27") s.setVisible(on27,false); });
     c.redraw(false);
     var rs=c.rangeSelector, i=(rs&&rs.selected!=null)?rs.selected:5, btn=rs.buttonOptions[i];
@@ -236,7 +235,7 @@ h1.sec{ margin-top:26px }
   function applyMg(){ mgChart.series.forEach(function(s){ if(s.options.grp==="m27") s.setVisible(mgOn,false); });
     mgChart.xAxis[0].setExtremes(0, mgOn?MG_Q.length-1:MG_EST, false); mgChart.redraw(); }
   /* ---------- 資料中心 Segment 占比圓餅（年度可切換） ---------- */
-  var pieChart, pieI=2;
+  var pieChart, pieI=1;
   function pieData(i){ return SEG.map(function(s){ return { name:s.name, y:s.v[i], color:i===0?s.c:s.cl, borderColor:s.c }; }); }
   function pieTitle(i){ var tot=SEG.reduce(function(a,s){return a+s.v[i];},0);
     return SEG_Y[i]+" 資料中心 Segment 占比（合計 "+fmtM(tot)+" M）"; }
