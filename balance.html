@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Marvell (MRVL) 資產負債表檢查（26Q3 10-Q）">
+<title>Marvell 資產負債表檢查</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{ --bg:#f5f7f9; --card:#fff; --fg:#2b3340; --muted:#6b7684; --line:#e3e7ec; --grid:#e6e6e6; --bar:#42A9E5; --red:#E5484D; --ok:#2E9E70;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#141a21; --card:#1c242d; --fg:#e6ebf0; --muted:#9aa5b1; --line:#2c3640; --grid:#2c3640; color-scheme:dark } }
+body{ background:var(--bg); color:var(--fg); font-family:var(--font); padding:24px 16px; margin:0; line-height:1.65 }
+.wrap{ max-width:940px; margin:0 auto; display:flex; flex-direction:column; gap:14px }
+nav a{ color:var(--bar); text-decoration:none; font-size:13px } nav a:hover{ text-decoration:underline }
+h1{ font-size:22px; margin:0 } h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
+h2{ font-size:18px; margin:18px 0 0 } h3{ font-size:15px; margin:4px 0 0 }
+.meta{ color:var(--muted); font-size:13px; margin:0 }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; min-width:0 }
+.lead{ font-size:15px; font-weight:500; margin:0 }
+table{ border-collapse:collapse; width:100%; font-size:13.5px } th,td{ border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top }
+th{ color:var(--muted); font-weight:500 } td.n{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
+ul{ margin:6px 0; padding-left:20px } li{ margin:3px 0 }
+.tag{ display:inline-block; font-size:12px; border-radius:4px; padding:0 7px; margin-right:6px; color:#fff; background:var(--red) }
+.tag.ok{ background:var(--ok) }
+.note{ color:var(--muted); font-size:12.5px; margin:0 }
+#chartPC{ width:100%; height:340px }
+.scroll{ overflow-x:auto }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="./">← 回營收與三率圖表</a></nav>
+  <h1>Marvell-資產負債表檢查<span class="tk">Marvell Technology (MRVL)</span></h1>
+  <p class="meta">資料：26Q3 10-Q（2026/10/31），對照 26Q1、26Q2 10-Q 與 FY26 10-K。</p>
+  <div class="card"><p class="lead">結論：資產負債表本身健康，看不到財務惡化或會計操作的跡象。真正值得注意的是表外的承諾與風險，尤其是對晶圓廠的採購承諾，9 個月內放大 4.5 倍。</p></div>
+
+  <h2>一、基本面：大致健康</h2>
+  <div class="card scroll"><table>
+    <tr><th>項目</th><th>2026/1/31</th><th>2026/10/31</th><th>判斷</th></tr>
+    <tr><td>現金</td><td class="n">2.64B</td><td class="n">3.92B</td><td><span class="tag ok">健康</span></td></tr>
+    <tr><td>負債</td><td class="n">4.47B</td><td class="n">4.96B</td><td><span class="tag ok">健康</span>淨負債約 1.0B；短期負債已清掉，下一筆到期是 2028 年的 1.25B；3B 循環信用額度未動用</td></tr>
+    <tr><td>應收帳款天數</td><td class="n">約 90 天</td><td class="n">約 67 天</td><td><span class="tag ok">健康</span>營收大增，收款反而變快</td></tr>
+    <tr><td>存貨</td><td class="n">1.39B</td><td class="n">1.64B</td><td><span class="tag ok">健康</span>存貨天數約 118 → 100 天；81% 是在製品，為下一季備貨</td></tr>
+    <tr><td>應付帳款天數</td><td class="n">—</td><td class="n">約 81 天</td><td><span class="tag ok">健康</span></td></tr>
+  </table>
+  <p class="note">[註1]：天數用 GAAP 銷貨成本，以單季、91 天計。</p></div>
+
+  <h2>二、值得重視的五件事</h2>
+  <div class="card">
+    <h3>1. 採購承諾暴增（最重要）</h3>
+    <div id="chartPC"></div>
+    <ul>
+      <li>這筆對晶圓、封測廠的不可取消承諾不在資產負債表上，9 個月放大 4.5 倍。其中 FY28（約日曆 2027 年）要付 5.64B，FY29、FY30 各約 2.3–2.4B。</li>
+      <li>供應商產能預付款：非流動部分從 279M 增加到 743M，流動部分也增加；公司全年目標預付約 1B。</li>
+      <li><b>意義：</b>公司用現金和合約鎖產能，換取 2027 年營收 &gt;22B 的供應。需求照計畫是競爭優勢；AI 資本支出若放緩，就變成存貨或減損風險，且無法取消。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>2. 客戶高度集中，而且越來越集中</h3>
+    <ul>
+      <li>Distributor A 占營收：FY26 約 37% → 26Q1 45% → 26Q2 44% → 26Q3 <b>46%</b>。</li>
+      <li>直接客戶 Customer A：26Q3 占 22%，去年同期 11%。前 4 大客戶占應收帳款 72%。</li>
+      <li>出貨到亞洲占營收 86%（去年同期 77%）。目前沒有呆帳跡象，但一個客戶或通路出問題，影響會很大。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>3. Celestial 的 earn-out 負債是會大幅波動的估計值</h3>
+    <ul>
+      <li>負債從收購時的 316M 升到 750M，26Q3 小幅降到 702M。最多可能要付 233M 現金加 <b>22.4M 股</b>（以約 $161 股價計超過 $3.6B）。</li>
+      <li>用蒙地卡羅模型估算，屬於最難驗證的 Level 3；變動進入 GAAP 業外損益，9 個月認列 386M 損失。公司另買 300M 遠期股票合約對沖。</li>
+      <li><b>反直覺之處：</b>scale-up 光學越成功，這筆負債和股數稀釋就越大；non-GAAP 會剔除它，容易被忽略。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>4. 帳上權益以商譽和無形資產為主</h3>
+    <ul>
+      <li>商譽加無形資產 16.1B，占總資產 57%、股東權益 85%；扣掉後有形權益只剩約 2.9B。</li>
+      <li>今年商譽增加 2.9B，主要來自 Celestial（商譽 2.39B、無形資產 951M）。</li>
+      <li>Lumentum 案若完成，依 S-4 估計還會再增加商譽約 30.4B、無形資產約 23.7B，未來減損的金額可能很大。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>5. 現金轉換率偏低，股權報酬幾乎都被稀釋吃掉</h3>
+    <ul>
+      <li>前 9 個月營業現金流 2.02B，減資本支出 464M（年增 93%），自由現金流約 1.56B，只有 non-GAAP 淨利 2.61B 的 <b>約 60%</b>。</li>
+      <li>股票酬勞 833M，年增 86%。為員工代扣稅另付 588M，和回購 600M 差不多。</li>
+      <li>加上 Celestial 發行 24.5M 股、NVIDIA 2B 可轉換特別股，回購只是在抵銷稀釋，沒有實際減少股數。</li>
+    </ul>
+  </div>
+
+  <h2>三、表外或尚未入帳的項目</h2>
+  <div class="card scroll"><table>
+    <tr><th>項目</th><th>金額</th><th>說明</th></tr>
+    <tr><td>Google 認股權證</td><td class="n">8.1B</td><td>公允價值；不是負債，隨 Google 相關營收認列逐步從營收扣除，目前尚未歸屬</td></tr>
+    <tr><td>Lumentum 分手費</td><td class="n">5.8B／3.2B</td><td>3.2B 為監管未通過時。5.8B 大於目前現金 3.9B，若交易破局負擔不小</td></tr>
+    <tr><td>資本支出承諾</td><td class="n">505M</td><td>大部分在 12 個月內支付</td></tr>
+  </table></div>
+
+  <h2>四、要追蹤的指標</h2>
+  <div class="card"><ul>
+    <li>每季採購承諾和預付款的增加速度，是否超過營收指引的上修幅度。</li>
+    <li>存貨天數是否回升到 110 天以上，或在製品占比下降、成品增加（代表出貨不順）。</li>
+    <li>Distributor A 的營收占比，以及前 4 大客戶占應收帳款的比例。</li>
+    <li>Earn-out 負債和遠期合約的公允價值變動。</li>
+    <li>自由現金流占 non-GAAP 淨利的比例，能否回到 80% 以上。</li>
+  </ul></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts.js"></script>
+<script>
+(function(){
+  function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  var fg=tok("--fg"), muted=tok("--muted"), grid=tok("--grid"), card=tok("--card"), font=tok("--font");
+  Highcharts.chart("chartPC",{
+    chart:{ type:"column", backgroundColor:card, style:{fontFamily:font}, spacing:[10,10,8,8] },
+    title:{ text:"不可取消採購承諾（晶圓、封測）", style:{color:fg,fontSize:"14px",fontWeight:"700"} },
+    subtitle:{ text:"10-K／10-Q 承諾附註，十億美元", style:{color:muted,fontSize:"11px"} },
+    credits:{ enabled:false }, legend:{ enabled:false },
+    xAxis:{ categories:["2026/1/31","2026/4/30","2026/7/31","2026/10/31"], lineColor:grid, labels:{style:{color:muted}} },
+    yAxis:{ title:{text:null}, gridLineColor:grid, labels:{format:"{value}B",style:{color:muted}} },
+    tooltip:{ valueSuffix:"B", backgroundColor:card, style:{color:fg} },
+    plotOptions:{ column:{ borderWidth:0, color:tok("--bar"), dataLabels:{ enabled:true, format:"{y}B", style:{color:fg,textOutline:"none",fontWeight:"500"} } } },
+    series:[{ name:"採購承諾", data:[2.67,2.76,8.52,12.09] }]
+  });
+})();
+</script>
+</body>
+</html>
