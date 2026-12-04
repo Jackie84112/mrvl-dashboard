@@ -316,12 +316,13 @@ h1.sec{ margin-top:26px }
       series:[ { name:"現有", color:K.red, data:[16.13,16.13] },
         { name:"併購 Lumentum：商譽 30.4＋無形 23.7", color:K.pink, data:[null,54.1], dataLabels:Highcharts.merge(DL,{formatter:function(){return "合計約 70B";}}) } ] });
     mk("bsFC",{ title:{text:"營業現金流、自由現金流 vs non-GAAP 淨利"}, subtitle:{text:"百萬美元；線＝淨利潤-自由現金流轉換率"},
-      xAxis:{ categories:["26Q1","26Q2","26Q3"] }, yAxis:[{ min:0, max:1600, tickInterval:400 },{ opposite:true, min:0, max:80, tickInterval:20, labels:{format:"{value}%"} }],
+      chart:{ alignTicks:false }, xAxis:{ categories:["25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3"] },
+      yAxis:[{ min:0, max:2000, tickInterval:400 },{ opposite:true, gridLineWidth:0, tickPositions:[-40,-20,0,20,40,60,80,100], labels:{ formatter:function(){ return this.value>=0?this.value+"%":""; } } }],
       tooltip:{ shared:true },
-      series:[ { type:"column", name:"non-GAAP 淨利", color:K.grey, data:[718,866,1025], tooltip:{valueSuffix:"M"} },
-        { type:"column", name:"營業現金流", color:K.navy, data:[639,606,776], tooltip:{valueSuffix:"M"} },
-        { type:"column", name:"自由現金流", color:K.blue, data:[483,479,594], tooltip:{valueSuffix:"M"} },
-        { type:"line", name:"淨利潤-自由現金流轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, zIndex:5, data:[67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%", y:-8}), tooltip:{valueSuffix:"%"} } ] });
+      series:[ { type:"column", name:"non-GAAP 淨利", color:K.grey, data:[540,586,655,685,718,866,1025], tooltip:{valueSuffix:"M"} },
+        { type:"column", name:"營業現金流", color:K.navy, data:[333,462,582,374,639,606,776], tooltip:{valueSuffix:"M"} },
+        { type:"column", name:"自由現金流", color:K.blue, data:[214,414,509,259,483,479,594], tooltip:{valueSuffix:"M"} },
+        { type:"line", name:"淨利潤-自由現金流轉換率", yAxis:1, color:K.amber, marker:{enabled:true}, zIndex:5, data:[40,71,78,38,67,55,58], dataLabels:Highcharts.merge(DL,{format:"{y}%", y:-8}), tooltip:{valueSuffix:"%"} } ] });
   }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
