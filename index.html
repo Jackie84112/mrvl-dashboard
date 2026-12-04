@@ -86,7 +86,13 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
 
   var on27=true;
   function apply27(c){ c.series.forEach(function(s){ if(s.options.grp==="m27"||s.options.id==="m27"||s.options.linkedTo==="m27") s.setVisible(on27,false); });
-    c.redraw(false); var rs=c.rangeSelector, i=(rs&&rs.selected!=null)?rs.selected:5; rs.clickButton(i,true); }
+    c.redraw(false);
+    var rs=c.rangeSelector, i=(rs&&rs.selected!=null)?rs.selected:5, btn=rs.buttonOptions[i];
+    var mx=ts(on27?M27[3][0]:EST[0]), mn;
+    if(btn.type==="all") mn=ts(RAW[0][0]);
+    else if(btn.type==="ytd") mn=Date.UTC(new Date(mx).getUTCFullYear(),0,1);
+    else { var d=new Date(mx); d.setUTCMonth(d.getUTCMonth()-(btn.type==="year"?12:1)*btn.count); mn=d.getTime(); }
+    c.xAxis[0].setExtremes(mn,mx,true,false); rs.setSelected(i); }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
   function build(){
