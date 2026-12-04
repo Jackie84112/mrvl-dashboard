@@ -38,7 +38,7 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
   <p class="note">[註2]：2027 年營收超過 220 億美元，年增超過 80%；資料中心年增約 100%，客製化成長超過 2 倍（26Q3 法說會）。</p>
   <p class="note">
     <b>資料：</b>SEC XBRL（10-Q／10-K），總營收 2009Q1–2026Q3 共 71 季（Q4 由全年減前三季推得）；資料中心取 8-K 終端市場營收，20Q3 起才有金額揭露，之前只畫總營收（灰）。通訊及其他＝總營收－資料中心（公司 25Q4 起把企業網路、電信、消費、車用工業合併為此項，資料中心口徑不變）。
-    <b>26Q4(E)</b>（柱頂標 E，顏色與實際值相同）＝公司 FY27Q4 營收指引中值 $3.9B（±5%），資料中心 3,395＝總額－通訊 504.8（公司指引通訊季持平），年增率／季增率延伸段以虛線標示。
+    <span class="sw" style="background:var(--bar-est)"></span><span class="sw" style="background:var(--com-est)"></span><b>預估值用淺色、柱頂標 E。26Q4(E)</b>＝公司 FY27Q4 營收指引中值 $3.9B（±5%），資料中心 3,395＝總額－通訊 504.8（公司指引通訊季持平）。<b>2027 模型預估</b>＝估值模版.xlsx 的 27Q1–27Q4（資料中心季增約 16%、通訊每季 540.6，全年 22,340），可用圖例開關；模型 26Q4 營收用 3,939（指引×1.01），圖上 26Q4 仍用指引中值 3,900，所以 27Q1 季增率比模型略高。年增率／季增率延伸段以虛線標示。
     季度以<b>日曆季</b>標示，括號內為財季（例：26Q3＝FY27Q3，8–10 月）。
   </p>
 </div>
@@ -52,6 +52,9 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
   var LAST_ACTUAL="2026-07";
   var DC={"2020-07":239.2,"2020-10":269.2,"2021-01":277.1,"2021-04":433.7,"2021-07":499.7,"2021-10":574.1,"2022-01":640.5,"2022-04":643.4,"2022-07":627.3,"2022-10":497.6,"2023-01":435.8,"2023-04":459.8,"2023-07":555.8,"2023-10":765.3,"2024-01":816.4,"2024-04":880.9,"2024-07":1101.1,"2024-10":1365.8,"2025-01":1440.6,"2025-04":1490.5,"2025-07":1517.9,"2025-10":1651.3,"2026-01":1832.7,"2026-04":2171.5,"2026-07":2650.4};
   var EST_DC=3900-504.8;
+  // 2027 季度：估值模版.xlsx「依財報-財務預測」S–V 欄（列 95 資料中心、列 97 通訊及其他）
+  var M27=[["2027-01",3983.3,540.6],["2027-04",4620.1,540.6],["2027-07",5358.7,540.6],["2027-10",6215.5,540.6]];
+  var EST_END="2026-10";
 
   function ts(k){ return Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, 1); }
   function shift(k,m){ var y=+k.slice(0,4), mo=+k.slice(5,7)+m; while(mo<1){mo+=12;y--;} while(mo>12){mo-=12;y++;} return y+"-"+(mo<10?"0":"")+mo; }
@@ -60,13 +63,16 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
   function fmtM(v){ return v==null?"—":Highcharts.numberFormat(v,0); }
   function fmtP(v){ return v==null?"—":(v>0?"+":"")+Highcharts.numberFormat(v,1)+"%"; }
 
-  var ALL=RAW.concat([EST]);
+  var ALL=RAW.concat([EST]).concat(M27.map(function(m){return [m[0],+(m[1]+m[2]).toFixed(1)];}));
   var map={}; ALL.forEach(function(p){ map[p[0]]=p[1]; });
   function growth(back){ return ALL.map(function(p){ var b=map[shift(p[0],-back)];
     var v=(b==null||b<=0||p[1]==null)?null:+((p[1]/b-1)*100).toFixed(2); return [ts(p[0]),v]; }); }
   var revActual=RAW.map(function(p){return [ts(p[0]),p[1]];});
   var revEst=[[ts(EST[0]),EST[1]]];
-  var yoy=growth(12), qoq=growth(3);
+  var yoyAll=growth(12), qoqAll=growth(3), estEnd=ts(EST_END);
+  function upto(a){ return a.filter(function(p){return p[0]<=estEnd;}); }
+  function from(a){ return a.filter(function(p){return p[0]>=estEnd;}); }
+  var yoy=upto(yoyAll), qoq=upto(qoqAll), yoy27=from(yoyAll), qoq27=from(qoqAll);
   var dcAll={}; Object.keys(DC).forEach(function(k){dcAll[k]=DC[k];}); dcAll[EST[0]]=EST_DC;
   var revPre=RAW.filter(function(p){return DC[p[0]]==null;}).map(function(p){return [ts(p[0]),p[1]];});
   var dcA=RAW.filter(function(p){return DC[p[0]]!=null;}).map(function(p){return [ts(p[0]),DC[p[0]]];});
@@ -74,6 +80,8 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
   var dcYoy=Object.keys(dcAll).sort().map(function(k){ var b=dcAll[shift(k,-12)]; return [ts(k), b==null?null:+((dcAll[k]/b-1)*100).toFixed(2)]; });
   var cutoff=ts(LAST_ACTUAL), Q=92*864e5;
 
+  function toggle27(c,on){ c.series.forEach(function(s){ if(s.options.grp==="m27") s.setVisible(on,false); });
+    c.xAxis[0].update({max:(on?ts(M27[3][0]):ts(EST[0]))+45*864e5},false); c.redraw(); }
   function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   var chart;
   function build(){
@@ -92,7 +100,7 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
       legend:{ enabled:true, align:"center", verticalAlign:"bottom", itemStyle:{color:fg,fontSize:"12px",fontWeight:"400"},
         itemHiddenStyle:{color:"#9aa5b1"}, itemHoverStyle:{color:fg}, symbolRadius:6 },
       xAxis:{ type:"datetime", lineColor:grid, tickColor:grid, labels:{style:{color:muted,fontSize:"11px"}}, ordinal:false,
-        minRange:180*864e5, max:ts(EST[0])+45*864e5,
+        minRange:180*864e5, max:ts(M27[3][0])+45*864e5,
         units:[["month",[3,6]],["year",[1,2,5,10]]], dateTimeLabelFormats:{month:"%b %Y",year:"%Y"} },
       yAxis:[
         { title:{text:"Millions, USD",style:{color:muted,fontSize:"11px"}}, opposite:false, gridLineColor:grid, min:0, showLastLabel:true,
@@ -104,8 +112,8 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
         formatter:function(){ var s="<b>"+qLabel(this.x)+"</b>"; var isEst=this.x>cutoff;
           var tot=map[Object.keys(map).filter(function(k){return ts(k)===this.x;},this)[0]]; if(tot!=null) s+="<br>總營收: <b>"+fmtM(tot)+" M</b>";
           this.points.forEach(function(p){ var isPct=p.series.options.yAxis===1;
-            s+='<br><span style="color:'+p.color+'">●</span> '+p.series.name.replace('26Q4 預估資料中心','資料中心(預估)').replace('26Q4 預估(L)','通訊及其他(預估)')+": <b>"+(isPct?fmtP(p.y):fmtM(p.y))+(isPct?"":" M")+"</b>"; });
-          return s+(isEst?"<br><span style=\"color:"+muted+"\">預估（指引中值）</span>":""); } },
+            s+='<br><span style="color:'+p.color+'">●</span> '+p.series.name.replace(/^(26Q4|2027 模型)預估資料中心$/,'資料中心(預估)').replace(/^(26Q4 預估|2027 模型預估)\(L\)$/,'通訊及其他(預估)')+": <b>"+(isPct?fmtP(p.y):fmtM(p.y))+(isPct?"":" M")+"</b>"; });
+          return s+(isEst?"<br><span style=\"color:"+muted+"\">"+(this.x>estEnd?"模型預估（估值模版）":"預估（指引中值）")+"</span>":""); } },
       plotOptions:{
         column:{ stacking:"normal", grouping:false, borderWidth:0, pointRange:Q, pointPadding:0.18, groupPadding:0, dataGrouping:{enabled:false} },
         line:{ lineWidth:2, marker:{enabled:false,symbol:"circle",radius:3}, dataGrouping:{enabled:false},
@@ -113,15 +121,21 @@ h1 .tk{ color:var(--muted); font-weight:500; font-size:16px; margin-left:6px }
         series:{ showInNavigator:false, states:{inactive:{opacity:1}} }
       },
       series:[
-        { name:"總營收(未拆分,L)", type:"column", color:tot, data:revPre, yAxis:0, stack:"r", legendIndex:3 },
+        { name:"總營收(未拆分,L)", type:"column", color:tot, data:revPre, yAxis:0, stack:"r", legendIndex:4 },
         { name:"通訊及其他(L)", type:"column", color:com, data:comA, yAxis:0, stack:"r", legendIndex:1 },
         { name:"資料中心(L)", type:"column", color:bar, data:dcA, yAxis:0, stack:"r", legendIndex:0 },
-        { name:"26Q4 預估(L)", type:"column", color:com, data:[{x:ts(EST[0]),y:+(EST[1]-EST_DC).toFixed(1)}], yAxis:0, stack:"r", legendIndex:2,
+        { name:"26Q4 預估(L)", type:"column", color:comE, data:[{x:ts(EST[0]),y:+(EST[1]-EST_DC).toFixed(1)}], yAxis:0, stack:"r", legendIndex:2,
           dataLabels:{ enabled:true, format:"E", inside:false, verticalAlign:"bottom", style:{color:fg,fontSize:"10px",fontWeight:"500",textOutline:"none"} } },
-        { name:"26Q4 預估資料中心", type:"column", color:bar, data:[[ts(EST[0]),EST_DC]], yAxis:0, stack:"r", linkedTo:":previous", showInLegend:false },
-        { name:"總營收(年增率,R)", type:"line", color:yoyC, data:yoy, yAxis:1, legendIndex:4 },
-        { name:"總營收(季增率,R)", type:"line", color:qoqC, data:qoq, yAxis:1, legendIndex:5 },
-        { name:"資料中心(年增率,R)", type:"line", color:dcyoyC, data:dcYoy, yAxis:1, visible:false, legendIndex:6 }
+        { name:"26Q4 預估資料中心", type:"column", color:est, data:[[ts(EST[0]),EST_DC]], yAxis:0, stack:"r", linkedTo:":previous", showInLegend:false },
+        { id:"m27", name:"2027 模型預估(L)", type:"column", color:comE, data:M27.map(function(m){return [ts(m[0]),m[2]];}), yAxis:0, stack:"r", legendIndex:3,
+          dataLabels:{ enabled:true, format:"E", inside:false, verticalAlign:"bottom", style:{color:fg,fontSize:"10px",fontWeight:"500",textOutline:"none"} },
+          events:{ show:function(){ toggle27(this.chart,true); }, hide:function(){ toggle27(this.chart,false); } } },
+        { name:"2027 模型預估資料中心", type:"column", color:est, data:M27.map(function(m){return [ts(m[0]),m[1]];}), yAxis:0, stack:"r", linkedTo:"m27", showInLegend:false },
+        { name:"總營收(年增率,R)", type:"line", color:yoyC, data:yoy, yAxis:1, legendIndex:5 },
+        { name:"總營收(季增率,R)", type:"line", color:qoqC, data:qoq, yAxis:1, legendIndex:6 },
+        { name:"總營收(年增率,R)", grp:"m27", type:"line", color:yoyC, data:yoy27, yAxis:1, dashStyle:"ShortDash", zones:[], showInLegend:false, enableMouseTracking:true },
+        { name:"總營收(季增率,R)", grp:"m27", type:"line", color:qoqC, data:qoq27, yAxis:1, dashStyle:"ShortDash", zones:[], showInLegend:false },
+        { name:"資料中心(年增率,R)", type:"line", color:dcyoyC, data:dcYoy, yAxis:1, visible:false, legendIndex:7 }
       ]
     };
     if(chart){ chart.destroy(); }
